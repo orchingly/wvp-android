@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 主色 -->
+    <color name="colorPrimary">#8FC2F5</color>
+    <color name="colorOnPrimary">#00325B</color>
+    <color name="colorPrimaryContainer">#00497F</color>
+    <color name="colorOnPrimaryContainer">#D6E4F7</color>
+
+    <!-- 次要色 -->
+    <color name="colorSecondary">#B7C8DA</color>
+    <color name="colorOnSecondary">#22323F</color>
+    <color name="colorSecondaryContainer">#3A4A58</color>
+    <color name="colorOnSecondaryContainer">#D3E5FB</color>
+
+    <!-- 表面与背景 -->
+    <color name="colorSurface">#1A1C1E</color>
+    <color name="colorOnSurface">#E2E2E6</color>
+    <color name="colorSurfaceVariant">#121417</color>
+    <color name="colorOnSurfaceVariant">#C1C7CE</color>
+    <color name="colorSurfaceContainer">#1E2124</color>
+    <color name="colorSurfaceContainerHigh">#282C30</color>
+
+    <!-- 描边与分割线 -->
+    <color name="colorOutline">#8B9198</color>
+    <color name="colorOutlineVariant">#33383D</color>
+
+    <!-- 状态色 -->
+    <color name="colorError">#FF897D</color>
+    <color name="colorOnError">#690005</color>
+    <color name="colorErrorContainer">#93000A</color>
+    <color name="colorOnErrorContainer">#FFDAD6</color>
+
+    <!-- 业务语义色 -->
+    <color name="colorOnline">#5CDB9A</color>
+    <color name="colorOffline">#8B9198</color>
+
+    <color name="colorAlarmMotion">#6BC9F5</color>
+    <color name="colorAlarmPeople">#FFB74D</color>
+    <color name="colorAlarmDefault">#FF897D</color>
+
+    <color name="colorTransparent">#00000000</color>
+
+</resources>

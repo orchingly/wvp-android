@@ -1,65 +1,149 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  导航图
+
+  【页面切换动效规范】
+  所有 <action> 使用以下 4 个属性，保持全局一致：
+
+      app:enterAnim="@anim/slide_in_right"
+      app:exitAnim="@anim/no_anim"
+      app:popEnterAnim="@anim/slide_in_left"
+      app:popExitAnim="@anim/slide_out_right"
+
+  设计说明：
+    前进：新页从右滑入，当前页向左微移并轻微淡出（时长一致，同步播放）。
+    返回：上一级从左回位，当前页向右滑出（时长一致，同步播放）。
+    四个动画时长均为 nav_transition_duration，
+    务必保持相同，否则会出现旧页先消失、新页后滑入的“闪一下”。
+
+  新增页面时复制上述 4 行到新的 <action> 上即可。
+-->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/navi_graph"
-    app:startDestination="@id/deviceListFragment">
+    app:startDestination="@id/launcherFragment">
 
+    <!-- 启动页：判断是否已登录 -->
     <fragment
-        android:id="@+id/deviceListFragment"
-        android:name="com.ly.wvp.device.DeviceListFragment"
-        android:label="fragment_device_list"
-        tools:layout="@layout/fragment_gb_device_list" />
+        android:id="@+id/launcherFragment"
+        android:name="com.ly.wvp.ui.launcher.LauncherFragment"
+        android:label="launcher"
+        tools:layout="@layout/fragment_launcher" />
 
+    <!-- 登录页 -->
     <fragment
-        android:id="@+id/loginFragment"
-        android:name="com.ly.wvp.ui.login.LoginFragment"
-        android:label="fragment_login"
-        tools:layout="@layout/fragment_login" >
+        android:id="@+id/loginFragmentV2"
+        android:name="com.ly.wvp.ui.login.LoginFragmentV2"
+        android:label="@string/login_title"
+        tools:layout="@layout/fragment_login_v2">
+        <action
+            android:id="@+id/action_login_to_devices"
+            app:destination="@id/deviceListFragmentV2"
+            app:popUpTo="@id/loginFragmentV2"
+            app:popUpToInclusive="true"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/no_anim"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_login_to_server_settings"
+            app:destination="@id/serverSettingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/no_anim"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
 
+    <!-- 服务器设置 -->
     <fragment
-        android:id="@+id/liveDetailPlayerFragment"
-        android:name="com.ly.wvp.device.play.LiveDetailPlayerFragment"
-        android:label="fragment_live_detail_player_frament"
-        tools:layout="@layout/fragment_live_detail_player_frament" >
-        <argument
-            android:name="device_id"
-            app:argType="string" />
-        <argument
-            android:name="channel_id"
-            app:argType="string" />
-    </fragment>
-    <fragment
-        android:id="@+id/cloudRecordListFragment"
-        android:name="com.ly.wvp.record.CloudRecordListFragment"
-        android:label="fragment_cloud_record_list"
-        tools:layout="@layout/fragment_cloud_record_list" />
+        android:id="@+id/serverSettingsFragment"
+        android:name="com.ly.wvp.ui.settings.ServerSettingsFragment"
+        android:label="@string/server_title"
+        tools:layout="@layout/fragment_server_settings" />
+
+    <!-- 设置页（登录后入口） -->
     <fragment
         android:id="@+id/settingsFragment"
-        android:name="com.ly.wvp.settings.SettingsFragment"
-        android:label="fragment_settings"
-        tools:layout="@layout/fragment_settings" />
-    <fragment
-        android:id="@+id/settingsBeforeLoginFragment"
-        android:name="com.ly.wvp.settings.SettingsBeforeLoginFragment"
-        android:label="SettingsBeforeLoginFragment" />
-    <fragment
-        android:id="@+id/cloudRecordDetailFragment"
-        android:name="com.ly.wvp.record.detail.CloudRecordDetailFragment"
-        android:label="fragment_cloud_record_detail"
-        tools:layout="@layout/fragment_cloud_record_detail">
-        <argument
-            android:name="app"
-            app:argType="string" />
-        <argument
-            android:name="stream"
-            app:argType="string" />
+        android:name="com.ly.wvp.ui.settings.SettingsFragment"
+        android:label="@string/settings_title"
+        tools:layout="@layout/fragment_settings">
+        <action
+            android:id="@+id/action_settings_to_server_settings"
+            app:destination="@id/serverSettingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/no_anim"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
+
+    <!-- 设备列表 -->
     <fragment
-        android:id="@+id/multiPlayFragment"
-        android:name="com.ly.wvp.device.onescreen.MultiPlayFragment"
-        android:label="fragment_multi_play"
-        tools:layout="@layout/fragment_multi_play" />
+        android:id="@+id/deviceListFragmentV2"
+        android:name="com.ly.wvp.device.list.DeviceListFragmentV2"
+        android:label="@string/device_title"
+        tools:layout="@layout/fragment_device_list_v2">
+        <action
+            android:id="@+id/action_devices_to_channels"
+            app:destination="@id/channelListFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/no_anim"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_devices_to_settings"
+            app:destination="@id/settingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/no_anim"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <!-- 通道列表 -->
+    <fragment
+        android:id="@+id/channelListFragment"
+        android:name="com.ly.wvp.device.channel.ChannelListFragment"
+        android:label="@string/channel_title"
+        tools:layout="@layout/fragment_channel_list">
+        <argument
+            android:name="device_id"
+            app:argType="string"
+            android:defaultValue="" />
+        <argument
+            android:name="device_name"
+            app:argType="string"
+            android:defaultValue="" />
+        <action
+            android:id="@+id/action_channels_to_player"
+            app:destination="@id/playerFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/no_anim"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <!-- 实时播放 -->
+    <fragment
+        android:id="@+id/playerFragment"
+        android:name="com.ly.wvp.device.play.PlayerFragment"
+        android:label="@string/play_title"
+        tools:layout="@layout/fragment_player">
+        <argument
+            android:name="play_device_id"
+            app:argType="string"
+            android:defaultValue="" />
+        <argument
+            android:name="play_channel_id"
+            app:argType="string"
+            android:defaultValue="" />
+        <argument
+            android:name="play_channel_name"
+            app:argType="string"
+            android:defaultValue="" />
+        <argument
+            android:name="play_supports_ptz"
+            app:argType="boolean"
+            android:defaultValue="false" />
+    </fragment>
 
 </navigation>

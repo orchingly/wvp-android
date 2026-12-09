@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      页面切换动画时长（毫秒）。
+      200ms 足够感知方向感，又不会拖沓。
+    -->
+    <integer name="nav_transition_duration">200</integer>
+
+</resources>

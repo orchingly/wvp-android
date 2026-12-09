@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  前进：当前页面向左微移并淡出。
+
+  时长必须与 slide_in_right 一致，让两页动画同步，
+  否则旧页会先消失、新页才开始滑入，看起来像“闪一下”。
+  位移只走 30%，避免整屏推动带来的厚重感。
+-->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_slow_in">
+    <translate
+        android:duration="@integer/nav_transition_duration"
+        android:fromXDelta="0"
+        android:toXDelta="-30%" />
+    <alpha
+        android:duration="@integer/nav_transition_duration"
+        android:fromAlpha="1.0"
+        android:toAlpha="0.85" />
+</set>

@@ -1,126 +1,201 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".settings.SettingsFragment">
+    android:background="@color/colorSurfaceVariant"
+    android:orientation="vertical"
+    tools:context=".ui.settings.SettingsFragment">
 
-
-    <EditText
-        android:id="@+id/input_ip"
-        android:layout_width="0dp"
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Wvp.Toolbar"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
-        android:ems="10"
-        android:inputType="text"
-        android:hint="@string/tip_ip"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="@+id/tip_ip"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.101"
-        app:layout_constraintStart_toEndOf="@+id/tip_ip"
-        app:layout_constraintTop_toTopOf="@+id/tip_ip"
-        app:layout_constraintVertical_bias="0.333"
-        android:autofillHints="" />
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/settings_title" />
 
-    <EditText
-        android:id="@+id/input_port"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:ems="10"
-        android:inputType="number"
-        android:hint="@string/tip_port"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="@+id/tip_port"
-        app:layout_constraintEnd_toEndOf="@+id/input_ip"
-        app:layout_constraintStart_toStartOf="@+id/input_ip"
-        app:layout_constraintTop_toTopOf="@+id/tip_port"
-        android:autofillHints="" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/tip_ip"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="72dp"
-        android:text="@string/tip_ip"
-        android:textSize="20sp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/space_m"
+            android:paddingBottom="@dimen/space_xl">
 
-    <TextView
-        android:id="@+id/tip_port"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:textSize="20sp"
-        android:text="@string/tip_port"
-        app:layout_constraintStart_toStartOf="@+id/tip_ip"
-        app:layout_constraintTop_toBottomOf="@+id/tip_ip" />
+            <!-- ===== 服务器 ===== -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:text="@string/settings_group_server"
+                android:textAppearance="@style/TextAppearance.Wvp.LabelSmall"
+                android:textColor="@color/colorOnSurfaceVariant" />
 
-    <CheckBox
-        android:id="@+id/enable_tls"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:textSize="20sp"
-        android:checked="false"
-        android:clickable="false"
-        android:enabled="false"
-        android:text="@string/enable_tls"
-        app:layout_constraintStart_toStartOf="@+id/tip_port"
-        app:layout_constraintTop_toBottomOf="@+id/tip_port" />
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Wvp.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
 
-    <com.ly.wvp.widget.check.FinishTicket
-        android:id="@+id/save_finish"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:check_base_color="@color/app_base_color"
-        app:check_tick_color="@color/ticket_check_fg"
-        app:uncheck_base_color="#00000000"
-        app:uncheck_tick_color="#00000000"
+                    <LinearLayout
+                        android:id="@+id/item_server_address"
+                        style="@style/Widget.Wvp.SettingsItem"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
 
-        app:custom_size="@dimen/check_size"
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/settings_server_address"
+                            android:textAppearance="@style/TextAppearance.Wvp.BodyMedium" />
 
-        app:layout_constraintBottom_toTopOf="@id/btn_save"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/enable_tls" />
+                        <TextView
+                            android:id="@+id/tv_server_address"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/space_s"
+                            android:textAppearance="@style/TextAppearance.Wvp.BodySmall"
+                            android:textColor="@color/colorOnSurfaceVariant"
+                            tools:text="http://dailys.top:18080" />
 
-    <Button
-        android:id="@+id/btn_go_login"
-        android:visibility="gone"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/btn_save_bg"
-        android:text="@string/go_login"
-        android:textColor="@color/white"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_save"
-        app:layout_constraintEnd_toEndOf="@+id/btn_save"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="@+id/btn_save" />
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@string/common_more"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
 
-    <Button
-        android:id="@+id/btn_save"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="100dp"
-        android:textSize="20sp"
-        android:textColor="@color/white"
-        android:background="@drawable/btn_save_bg"
-        android:text="@string/btn_save"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent" />
+                    <View style="@style/Widget.Wvp.Divider" />
 
-    <include layout="@layout/bottom_nav_layout"/>
+                    <LinearLayout
+                        android:id="@+id/item_account"
+                        style="@style/Widget.Wvp.SettingsItem"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/settings_account"
+                            android:textAppearance="@style/TextAppearance.Wvp.BodyMedium" />
+
+                        <TextView
+                            android:id="@+id/tv_account"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/space_s"
+                            android:textAppearance="@style/TextAppearance.Wvp.BodySmall"
+                            android:textColor="@color/colorOnSurfaceVariant"
+                            tools:text="admin" />
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@string/common_more"
+                            android:src="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ===== 账号操作 ===== -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_xl"
+                android:layout_marginTop="@dimen/space_l"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:text="@string/settings_group_account"
+                android:textAppearance="@style/TextAppearance.Wvp.LabelSmall"
+                android:textColor="@color/colorOnSurfaceVariant" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Wvp.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/item_logout"
+                        style="@style/Widget.Wvp.SettingsItem"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginEnd="@dimen/space_m"
+                            android:contentDescription="@string/settings_logout"
+                            android:src="@drawable/ic_logout"
+                            app:tint="@color/colorError" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/settings_logout"
+                            android:textAppearance="@style/TextAppearance.Wvp.BodyMedium"
+                            android:textColor="@color/colorError" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ===== 关于 ===== -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_xl"
+                android:layout_marginTop="@dimen/space_l"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:text="@string/settings_group_about"
+                android:textAppearance="@style/TextAppearance.Wvp.LabelSmall"
+                android:textColor="@color/colorOnSurfaceVariant" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Wvp.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    style="@style/Widget.Wvp.SettingsItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/settings_about_version"
+                        android:textAppearance="@style/TextAppearance.Wvp.BodyMedium" />
+
+                    <TextView
+                        android:id="@+id/tv_version"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Wvp.BodySmall"
+                        android:textColor="@color/colorOnSurfaceVariant"
+                        tools:text="1.0.0" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

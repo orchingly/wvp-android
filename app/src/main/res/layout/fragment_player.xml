@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorSurfaceVariant"
+    android:orientation="vertical"
+    tools:context=".device.play.PlayerFragment">
+
+    <!-- 竖屏顶栏；全屏时隐藏 -->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Wvp.Toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/play_title" />
+
+    <!--
+      播放器区域
+      - 竖屏：固定 16:9（高度在代码中按屏幕宽度计算）
+      - 全屏：铺满剩余空间（由代码设置 LayoutParams）
+    -->
+    <FrameLayout
+        android:id="@+id/player_container"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:background="@color/videoBackground">
+
+        <com.ly.wvp.device.play.LiveVideoPlayer
+            android:id="@+id/player"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- ========== 自绘控制层（覆盖在播放器之上） ========== -->
+
+        <!-- 顶部浮层：返回 + 标题，全屏时显示 -->
+        <LinearLayout
+            android:id="@+id/layer_top"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/videoOverlay"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_xs"
+            android:paddingEnd="@dimen/space_l"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/common_back"
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/videoControlTint" />
+
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/videoControlTint"
+                android:textAppearance="@style/TextAppearance.Wvp.TitleSmall"
+                tools:text="TL-IPC44AW-PRO" />
+
+            <ImageButton
+                android:id="@+id/btn_exit_fullscreen"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/play_exit_fullscreen"
+                android:src="@drawable/ic_fullscreen_exit"
+                app:tint="@color/videoControlTint" />
+        </LinearLayout>
+
+        <!-- 加载遮罩 -->
+        <LinearLayout
+            android:id="@+id/overlay_loading"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/videoOverlay"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ProgressBar
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:indeterminateTint="@color/videoControlTint" />
+
+            <TextView
+                android:id="@+id/tv_loading_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:text="@string/play_connecting"
+                android:textColor="@color/videoControlTint"
+                android:textAppearance="@style/TextAppearance.Wvp.BodySmall" />
+        </LinearLayout>
+
+        <!-- 错误遮罩 -->
+        <LinearLayout
+            android:id="@+id/overlay_error"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/videoOverlay"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/space_l"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_error"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="@color/videoControlTint"
+                android:textAppearance="@style/TextAppearance.Wvp.BodyMedium"
+                tools:text="播放失败" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_retry"
+                style="@style/Widget.Wvp.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:text="@string/common_retry" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- 操作栏；全屏时隐藏 -->
+    <LinearLayout
+        android:id="@+id/action_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/colorSurface"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingTop="@dimen/space_s"
+        android:paddingBottom="@dimen/space_s">
+
+        <LinearLayout
+            android:id="@+id/action_snapshot"
+            style="@style/Widget.Wvp.PlayerAction"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/play_action_snapshot"
+                android:src="@drawable/ic_snapshot"
+                app:tint="@color/colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xxs"
+                android:text="@string/play_action_snapshot"
+                android:textAppearance="@style/TextAppearance.Wvp.LabelSmall" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/action_ptz"
+            style="@style/Widget.Wvp.PlayerAction"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/play_action_ptz"
+                android:src="@drawable/ic_ptz_small"
+                app:tint="@color/colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xxs"
+                android:text="@string/play_action_ptz"
+                android:textAppearance="@style/TextAppearance.Wvp.LabelSmall" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/action_record"
+            style="@style/Widget.Wvp.PlayerAction"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/play_action_record"
+                android:src="@drawable/ic_record"
+                app:tint="@color/colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xxs"
+                android:text="@string/play_action_record"
+                android:textAppearance="@style/TextAppearance.Wvp.LabelSmall" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/action_fullscreen"
+            style="@style/Widget.Wvp.PlayerAction"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/play_action_fullscreen"
+                android:src="@drawable/ic_fullscreen"
+                app:tint="@color/colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xxs"
+                android:text="@string/play_action_fullscreen"
+                android:textAppearance="@style/TextAppearance.Wvp.LabelSmall" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 云台控制区；全屏时隐藏 -->
+    <FrameLayout
+        android:id="@+id/ptz_panel"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <com.ly.wvp.widget.PtzPad
+            android:id="@+id/ptz_pad"
+            android:layout_width="@dimen/ptz_pad_size"
+            android:layout_height="@dimen/ptz_pad_size"
+            android:layout_gravity="center" />
+    </FrameLayout>
+
+</LinearLayout>

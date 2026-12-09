@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  返回：上一级页面从左侧回到原位。
+
+  起点 -30% 与 slide_out_left 的终点 -30% 对称，
+  返回时视觉上就是前进动画的逆向播放。
+-->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_slow_in">
+    <translate
+        android:duration="@integer/nav_transition_duration"
+        android:fromXDelta="-30%"
+        android:toXDelta="0" />
+    <alpha
+        android:duration="@integer/nav_transition_duration"
+        android:fromAlpha="0.85"
+        android:toAlpha="1.0" />
+</set>

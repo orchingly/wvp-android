@@ -1,10 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <!--默认 Theme.Material3.DayNight.NoActionBar-->
-    <style name="Base.Theme.Wvpandroid" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+    <!--
+      应用主题：Material3 DayNight，无 ActionBar（各页面使用 MaterialToolbar）
+      颜色全部走语义 Token，暗色由 values-night/colors.xml 自动覆盖
+    -->
+    <style name="Theme.Wvpandroid" parent="Theme.Material3.DayNight.NoActionBar">
+
+        <!-- ===== 主色 ===== -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+        <item name="colorPrimaryContainer">@color/colorPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/colorOnPrimaryContainer</item>
+
+        <!-- ===== 次要色 ===== -->
+        <item name="colorSecondary">@color/colorSecondary</item>
+        <item name="colorOnSecondary">@color/colorOnSecondary</item>
+        <item name="colorSecondaryContainer">@color/colorSecondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/colorOnSecondaryContainer</item>
+
+        <!-- ===== 表面 ===== -->
+        <item name="android:colorBackground">@color/colorSurfaceVariant</item>
+        <item name="colorSurface">@color/colorSurface</item>
+        <item name="colorOnSurface">@color/colorOnSurface</item>
+        <item name="colorSurfaceVariant">@color/colorSurfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/colorOnSurfaceVariant</item>
+        <item name="colorSurfaceContainer">@color/colorSurfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/colorSurfaceContainerHigh</item>
+
+        <!-- ===== 描边 ===== -->
+        <item name="colorOutline">@color/colorOutline</item>
+        <item name="colorOutlineVariant">@color/colorOutlineVariant</item>
+
+        <!-- ===== 错误 ===== -->
+        <item name="colorError">@color/colorError</item>
+        <item name="colorOnError">@color/colorOnError</item>
+        <item name="colorErrorContainer">@color/colorErrorContainer</item>
+        <item name="colorOnErrorContainer">@color/colorOnErrorContainer</item>
+
+        <!-- ===== 组件默认样式 ===== -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Wvp.MaterialAlertDialog</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+
     </style>
 
-    <style name="Theme.Wvpandroid" parent="Base.Theme.Wvpandroid" />
+    <!-- 登录页：无顶栏，全屏背景 -->
+    <style name="Theme.Wvpandroid.Login" parent="Theme.Wvpandroid">
+        <item name="android:windowBackground">@color/colorSurfaceVariant</item>
+    </style>
+
 </resources>

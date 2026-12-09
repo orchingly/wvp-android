@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 无动画：用于被覆盖的页面，避免两页交叠产生残影 -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="0"
+    android:fromXDelta="0"
+    android:toXDelta="0" />

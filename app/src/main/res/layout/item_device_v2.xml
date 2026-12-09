@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Wvp.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    app:rippleColor="@color/colorPrimaryContainer">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/list_item_height"
+        android:padding="@dimen/space_l">
+
+        <!-- 在线状态点 -->
+        <View
+            android:id="@+id/dot_online"
+            android:layout_width="@dimen/status_dot_size"
+            android:layout_height="@dimen/status_dot_size"
+            android:background="@drawable/bg_status_dot"
+            app:layout_constraintBottom_toBottomOf="@id/tv_device_name"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tv_device_name" />
+
+        <!-- 设备名称 -->
+        <TextView
+            android:id="@+id/tv_device_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:layout_marginEnd="@dimen/space_s"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Wvp.TitleSmall"
+            app:layout_constraintEnd_toStartOf="@id/tv_channel_count"
+            app:layout_constraintStart_toEndOf="@id/dot_online"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="前门监控设备" />
+
+        <!-- 通道数徽标 -->
+        <TextView
+            android:id="@+id/tv_channel_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_badge"
+            android:paddingStart="@dimen/space_s"
+            android:paddingTop="@dimen/space_xxs"
+            android:paddingEnd="@dimen/space_s"
+            android:paddingBottom="@dimen/space_xxs"
+            android:textAppearance="@style/TextAppearance.Wvp.LabelSmall"
+            android:textColor="@color/colorOnPrimaryContainer"
+            app:layout_constraintBottom_toBottomOf="@id/tv_device_name"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tv_device_name"
+            tools:text="4 个通道" />
+
+        <!-- 设备国标编号 -->
+        <TextView
+            android:id="@+id/tv_device_id"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:ellipsize="middle"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Wvp.Mono"
+            android:textColor="@color/colorOnSurfaceVariant"
+            app:layout_constraintEnd_toStartOf="@id/iv_chevron"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tv_device_name"
+            tools:text="43000000801320000008" />
+
+        <!-- 厂商 / 型号 / 传输模式 -->
+        <TextView
+            android:id="@+id/tv_device_meta"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Wvp.BodySmall"
+            app:layout_constraintEnd_toStartOf="@id/iv_chevron"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tv_device_id"
+            tools:text="海康威视 · DS-2CD · TCP-PASSIVE" />
+
+        <ImageView
+            android:id="@+id/iv_chevron"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@string/common_more"
+            android:src="@drawable/ic_chevron_right"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

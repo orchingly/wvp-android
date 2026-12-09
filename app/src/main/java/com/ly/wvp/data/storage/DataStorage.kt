@@ -4,21 +4,22 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
-import android.util.ArrayMap
 import android.util.Log
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import com.ly.wvp.auth.TokenSession
-import com.ly.wvp.data.model.Device
-import com.ly.wvp.data.model.DeviceChanel
-import com.ly.wvp.data.model.LoadDeviceChannel
-import com.ly.wvp.device.onescreen.SelectionItem
 
+/**
+ * 本地配置存储。
+ *
+ * 仅负责服务器地址/端口/HTTPS 开关、记住的账号密码、登录 token 的持久化。
+ * 设备与通道数据不再本地缓存（改为每次从服务端拉取），避免 2.0 数据结构
+ * 与新接口字段不一致导致的反序列化问题。
+ */
 class DataStorage(context: Context) {
 
     companion object {
 
         private const val TAG = "DataStorage"
+
         private const val IP = "ip"
         private const val PORT = "port"
         private const val TLS = "tls"
@@ -26,213 +27,102 @@ class DataStorage(context: Context) {
         private const val PASSWD = "passwd"
         private const val USER = "user"
 
-        private const val MULTI_PLAY_DEVICE_SELECTION = "multi_play_device_selection"
+        /**
+         * 缓存结构版本号。
+         *
+         * 升级到 3.0 接口后，2.0 遗留的本地缓存结构已不再兼容。
+         * 版本号变化时清空一次旧缓存，避免反序列化崩溃。
+         */
+        private const val KEY_CACHE_VERSION = "cache_version"
+        private const val CURRENT_CACHE_VERSION = 2
 
         @SuppressLint("StaticFieldLeak")
         @Volatile
         private var instance: DataStorage? = null
 
         fun getInstance(context: Context): DataStorage {
-            val i = instance
-            if (i != null) {
-                return i
-            }
-
+            instance?.let { return it }
             return synchronized(this) {
-                val i2 = instance
-                if (i2 != null) {
-                    i2
-                } else {
-                    val created = DataStorage(context)
-                    instance = created
-                    created
-                }
+                instance ?: DataStorage(context).also { instance = it }
             }
         }
+
+        /**
+         * 供非 UI 层（接口层）直接获取当前配置。
+         * 若尚未初始化则返回默认配置，避免 NPE。
+         */
+        fun requireConfig(): SettingsConfig {
+            return instance?.getConfig() ?: SettingsConfig(ip = "", port = 0, enableTls = false)
+        }
+
+        /** 已初始化的实例（可能为 null，调用方需自行判空） */
+        fun peek(): DataStorage? = instance
     }
 
-    private var mContext: Context
-    private var sp: SharedPreferences
+    private val sp: SharedPreferences
 
+    @Volatile
     private var mConfig: SettingsConfig? = null
 
-    /**
-     * 多设备同屏播放选中结果
-     * 保存到文件
-     */
-    private var mSelectionsCache: ArrayList<SelectionItem>? = null
-
-
-    /**
-     * 设备列表,服务器数据的顺序一致
-     * channel了列表延迟加载更新
-     * 仅缓存，多个页面共享数据
-     */
-    private val mDeviceListCache = ArrayList<Device>()
-
-
     init {
-        this.mContext = context.applicationContext
-        sp = mContext.getSharedPreferences("wvp", MODE_PRIVATE)
+        val appContext = context.applicationContext
+        sp = appContext.getSharedPreferences("wvp", MODE_PRIVATE)
+        migrateCacheIfNeeded()
     }
 
-    fun saveConfig(config: SettingsConfig): Boolean{
-        val ed = sp.edit()
-        ed.putString(IP, config.ip)
-        ed.putInt(PORT, config.port)
-        ed.putBoolean(TLS, config.enableTls)
-        ed.putBoolean(REMEMBER_PASSWD, config.rememberPasswd)
-        ed.putString(PASSWD, config.passwd)
-        ed.putString(USER, config.user)
-        ed.putString(TokenSession.TOKEN_HEADER, config.sessionToken)
-        val success = ed.commit()
-        //缓存
-        if (success){
+    /**
+     * 缓存版本迁移：版本不匹配时清理旧键。
+     */
+    private fun migrateCacheIfNeeded() {
+        val stored = sp.getInt(KEY_CACHE_VERSION, 0)
+        if (stored == CURRENT_CACHE_VERSION) return
+
+        Log.i(TAG, "migrateCacheIfNeeded: $stored -> $CURRENT_CACHE_VERSION, clearing legacy cache")
+        val editor = sp.edit()
+        // 2.0 遗留的缓存键（多屏选择、报警过滤）
+        editor.remove("multi_play_device_selection")
+        editor.putInt(KEY_CACHE_VERSION, CURRENT_CACHE_VERSION)
+        editor.commit()
+        mConfig = null
+    }
+
+    fun saveConfig(config: SettingsConfig): Boolean {
+        val editor = sp.edit()
+            .putString(IP, config.ip)
+            .putInt(PORT, config.port)
+            .putBoolean(TLS, config.enableTls)
+            .putBoolean(REMEMBER_PASSWD, config.rememberPasswd)
+            .putString(PASSWD, config.passwd)
+            .putString(USER, config.user)
+            .putString(TokenSession.TOKEN_HEADER, config.sessionToken)
+
+        val success = editor.commit()
+        if (success) {
             mConfig = config
         }
         return success
     }
 
-    fun getConfig(): SettingsConfig{
-        mConfig?.let {
-            Log.d(TAG, "getConfig: return cached config")
-            return it
-        }?: kotlin.run {
-            Log.d(TAG, "getConfig: read config")
-            mConfig = SettingsConfig(sp.getString(IP, "") ?: "",
-                sp.getInt(PORT, 0),
-                sp.getBoolean(TLS, false), sp.getBoolean(REMEMBER_PASSWD, false),
-                sp.getString(PASSWD, "")?: "",
-                sp.getString(USER, "")?: "",
-                sp.getString(TokenSession.TOKEN_HEADER, TokenSession.EMPTY_TOKEN) ?: TokenSession.EMPTY_TOKEN)
-            return mConfig as SettingsConfig
-        }
+    fun getConfig(): SettingsConfig {
+        mConfig?.let { return it }
+
+        val loaded = SettingsConfig(
+            ip = sp.getString(IP, "").orEmpty(),
+            port = sp.getInt(PORT, 0),
+            enableTls = sp.getBoolean(TLS, false),
+            rememberPasswd = sp.getBoolean(REMEMBER_PASSWD, false),
+            passwd = sp.getString(PASSWD, "").orEmpty(),
+            user = sp.getString(USER, "").orEmpty(),
+            sessionToken = sp.getString(TokenSession.TOKEN_HEADER, TokenSession.EMPTY_TOKEN)
+                ?: TokenSession.EMPTY_TOKEN
+        )
+        mConfig = loaded
+        return loaded
     }
 
-    /**
-     * 缓存Device
-     * 删除已存在的device,添加到队列尾部
-     */
-    fun cacheDevice(device: Device){
-        if (mDeviceListCache.contains(device)){
-            mDeviceListCache.remove(device)
-        }
-        mDeviceListCache.add(device)
+    /** 仅更新 token，避免为保存 token 而重写整个配置 */
+    fun updateToken(token: String) {
+        sp.edit().putString(TokenSession.TOKEN_HEADER, token).apply()
+        mConfig = (mConfig ?: getConfig()).copy(sessionToken = token)
     }
-
-    /**
-     * 缓存Channel
-     */
-    fun cacheDeviceChannels(data: LoadDeviceChannel){
-        var update = false
-        for (i in mDeviceListCache.indices){
-            val device = mDeviceListCache[i]
-            if (data.queryId() == device.getDeviceId()){
-                device.setChannelList(data.channels())
-                update = true
-            }
-        }
-        if (!update){
-            Log.w(TAG, "cacheDeviceAndChannels: failed not found channel's device ${data.queryId()}" )
-        }
-    }
-
-    /**
-     * @return 一个拷贝数据列表
-     */
-    fun getDeviceList(): ArrayList<Device>{
-        return ArrayList(mDeviceListCache)
-    }
-
-    /**
-     * @return 设备和通道
-     */
-    /*fun getDeviceChannelCache(): ArrayMap<Device, LoadDeviceChannel>{
-        return mDeviceChannelCache
-    }*/
-
-    fun getChannelsByDeviceId(id: String): List<DeviceChanel>?{
-        for (i in mDeviceListCache.indices){
-            val device = mDeviceListCache[i]
-            if (device.getDeviceId() == id)
-                return device.getChannelList()
-        }
-        return emptyList()
-    }
-
-    /**
-     * 保存同屏播放的设备列表
-     */
-    fun saveMultiPlayDeviceList(selections: List<SelectionItem>): Boolean{
-        //首次保存时创建缓存,后续同步更新,再次访问返回缓存
-        if (mSelectionsCache == null){
-            mSelectionsCache = ArrayList()
-        }
-        //清空
-        if (selections.isEmpty()){
-            mSelectionsCache?.clear()
-            val ed = sp.edit()
-            ed.remove(MULTI_PLAY_DEVICE_SELECTION)
-            return ed.commit()
-        }
-
-        val gson = Gson()
-        val json = gson.toJson(selections, ArrayList<SelectionItem>().javaClass)
-
-        val ed = sp.edit()
-        ed.putString(MULTI_PLAY_DEVICE_SELECTION, json)
-        Log.d(TAG, "saveMultiPlayDeviceList: $json")
-        val success = ed.commit()
-        //缓存
-        if (success){
-            mSelectionsCache?.clear()
-            mSelectionsCache?.addAll(selections)
-        }
-        return success
-    }
-
-    fun getMultiPlayDeviceList(): ArrayList<SelectionItem>{
-        //缓存不为空,返回缓存
-        mSelectionsCache?.let {
-            return ArrayList(it)
-        }
-        val selectionJson = sp.getString(MULTI_PLAY_DEVICE_SELECTION, "")
-        return if (!selectionJson.isNullOrEmpty()){
-            Gson().fromJson(selectionJson, object :TypeToken<ArrayList<SelectionItem>>(){}.type)
-        }else{
-            ArrayList()
-        }
-    }
-
-
-    private var cacheAlarmFilterArray: BooleanArray? = null
-
-    /**
-     * 传入报警类型:正常,移动...
-     * 返回每个报警类型的选中状态
-     */
-    fun getAlarmFilterArray(alarm: Array<String>): BooleanArray {
-        if (cacheAlarmFilterArray == null){
-            cacheAlarmFilterArray = BooleanArray(alarm.size)
-            for (i in alarm.indices){
-                cacheAlarmFilterArray!![i] = sp.getBoolean(alarm[i], false)
-            }
-        }
-        return cacheAlarmFilterArray!!
-    }
-
-    /**
-     * 保存报警过滤选项选中状态
-     * key:报警类型名称, value:状态
-     */
-    fun saveAlarmFilterArray(alarm: Array<String>, filter: BooleanArray){
-        cacheAlarmFilterArray = filter.copyOf()
-        val ed = sp.edit()
-        for (i in alarm.indices){
-            Log.d(TAG, "saveAlarmFilterArray: ${alarm[i]} - ${filter[i]}" )
-            ed.putBoolean(alarm[i], filter[i])
-        }
-        ed.apply()
-    }
-
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  返回：当前页面整体向右滑出屏幕。
+
+  时长与 slide_in_left 一致，两页动画同步。
+  滑出 100% 确保完全离开可视区，不残留半透明图层。
+-->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_slow_in">
+    <translate
+        android:duration="@integer/nav_transition_duration"
+        android:fromXDelta="0"
+        android:toXDelta="100%" />
+</set>

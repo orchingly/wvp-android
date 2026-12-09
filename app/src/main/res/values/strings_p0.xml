@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ==================== 通用 ==================== -->
+    <string name="common_ok" tools:ignore="MissingTranslation">OK</string>
+    <string name="common_cancel" tools:ignore="MissingTranslation">Cancel</string>
+    <string name="common_retry" tools:ignore="MissingTranslation">Retry</string>
+    <string name="common_refresh" tools:ignore="MissingTranslation">Refresh</string>
+    <string name="common_loading" tools:ignore="MissingTranslation">Loading…</string>
+    <string name="common_empty" tools:ignore="MissingTranslation">No data</string>
+    <string name="common_back" tools:ignore="MissingTranslation">Back</string>
+    <string name="common_save" tools:ignore="MissingTranslation">Save</string>
+    <string name="common_more" tools:ignore="MissingTranslation">Load more</string>
+    <string name="common_no_more" tools:ignore="MissingTranslation">No more data</string>
+
+    <!-- ==================== 底部导航 ==================== -->
+    <string name="nav_devices" tools:ignore="MissingTranslation">Devices</string>
+    <string name="nav_multi" tools:ignore="MissingTranslation">Multi</string>
+    <string name="nav_record" tools:ignore="MissingTranslation">Records</string>
+    <string name="nav_settings" tools:ignore="MissingTranslation">Settings</string>
+
+    <!-- ==================== 登录 ==================== -->
+    <string name="login_title" tools:ignore="MissingTranslation">Sign in</string>
+    <string name="login_subtitle" tools:ignore="MissingTranslation">Sign in to your video platform</string>
+    <string name="login_username" tools:ignore="MissingTranslation">Username</string>
+    <string name="login_password" tools:ignore="MissingTranslation">Password</string>
+    <string name="login_remember" tools:ignore="MissingTranslation">Remember password</string>
+    <string name="login_submit" tools:ignore="MissingTranslation">Sign in</string>
+    <string name="login_server_settings" tools:ignore="MissingTranslation">Server settings</string>
+    <string name="login_err_username_empty" tools:ignore="MissingTranslation">Username is required</string>
+    <string name="login_err_password_short" tools:ignore="MissingTranslation">Password must be at least 5 characters</string>
+
+    <!-- ==================== 服务器配置 ==================== -->
+    <string name="server_title" tools:ignore="MissingTranslation">Server settings</string>
+    <string name="server_host" tools:ignore="MissingTranslation">Server address</string>
+    <string name="server_port" tools:ignore="MissingTranslation">Port</string>
+    <string name="server_https" tools:ignore="MissingTranslation">Use HTTPS</string>
+    <string name="server_https_hint" tools:ignore="MissingTranslation">Enable when the server has a valid TLS certificate</string>
+    <string name="server_test" tools:ignore="MissingTranslation">Test connection</string>
+    <string name="server_test_ok" tools:ignore="MissingTranslation">Connection succeeded</string>
+    <string name="server_test_fail" tools:ignore="MissingTranslation">Connection failed</string>
+    <string name="server_err_host_empty" tools:ignore="MissingTranslation">Server address is required</string>
+    <string name="server_err_port_invalid" tools:ignore="MissingTranslation">Port must be between 1 and 65535</string>
+
+    <!-- ==================== 设备列表 ==================== -->
+    <string name="device_title" tools:ignore="MissingTranslation">Devices</string>
+    <string name="device_search_hint" tools:ignore="MissingTranslation">Search devices</string>
+    <string name="device_filter_all" tools:ignore="MissingTranslation">All</string>
+    <string name="device_filter_online" tools:ignore="MissingTranslation">Online</string>
+    <string name="device_filter_offline" tools:ignore="MissingTranslation">Offline</string>
+    <string name="device_empty" tools:ignore="MissingTranslation">No devices</string>
+    <string name="device_channel_count" tools:ignore="MissingTranslation">%1$d channels</string>
+    <string name="device_status_online" tools:ignore="MissingTranslation">Online</string>
+    <string name="device_status_offline" tools:ignore="MissingTranslation">Offline</string>
+    <string name="device_action_sync" tools:ignore="MissingTranslation">Sync channels</string>
+    <string name="device_sync_started" tools:ignore="MissingTranslation">Syncing channels…</string>
+    <string name="device_sync_done" tools:ignore="MissingTranslation">Sync complete, %1$d channels</string>
+    <string name="device_sync_failed" tools:ignore="MissingTranslation">Sync failed</string>
+
+    <!-- ==================== 通道列表 ==================== -->
+    <string name="channel_title" tools:ignore="MissingTranslation">Channels</string>
+    <string name="channel_empty" tools:ignore="MissingTranslation">No channels</string>
+    <string name="channel_sub_dir" tools:ignore="MissingTranslation">Sub-directory</string>
+    <string name="channel_has_audio" tools:ignore="MissingTranslation">Audio</string>
+    <string name="channel_ptz_ball" tools:ignore="MissingTranslation">Dome</string>
+    <string name="channel_ptz_fixed" tools:ignore="MissingTranslation">Fixed</string>
+
+    <!-- ==================== 播放 ==================== -->
+    <string name="play_title" tools:ignore="MissingTranslation">Live</string>
+    <string name="play_connecting" tools:ignore="MissingTranslation">Connecting to device…</string>
+    <string name="play_failed" tools:ignore="MissingTranslation">Failed to play</string>
+    <string name="play_no_url" tools:ignore="MissingTranslation">No playable stream address returned</string>
+    <string name="play_action_snapshot" tools:ignore="MissingTranslation">Snapshot</string>
+    <string name="play_action_ptz" tools:ignore="MissingTranslation">PTZ</string>
+    <string name="play_action_record" tools:ignore="MissingTranslation">Cloud records</string>
+    <string name="play_action_fullscreen" tools:ignore="MissingTranslation">Fullscreen</string>
+    <string name="play_exit_fullscreen" tools:ignore="MissingTranslation">Exit fullscreen</string>
+    <string name="play_ptz_unsupported" tools:ignore="MissingTranslation">This channel does not support PTZ</string>
+    <string name="play_ptz_speed" tools:ignore="MissingTranslation">Speed</string>
+    <string name="play_ptz_speed_slow" tools:ignore="MissingTranslation">Slow</string>
+    <string name="play_ptz_speed_normal" tools:ignore="MissingTranslation">Normal</string>
+    <string name="play_ptz_speed_fast" tools:ignore="MissingTranslation">Fast</string>
+    <string name="play_ptz_center" tools:ignore="MissingTranslation">Stop</string>
+    <string name="play_snapshot_saved" tools:ignore="MissingTranslation">Snapshot saved</string>
+    <string name="play_snapshot_failed" tools:ignore="MissingTranslation">Snapshot failed</string>
+
+    <!-- ==================== 云端录像 ==================== -->
+    <string name="record_title" tools:ignore="MissingTranslation">Cloud records</string>
+    <string name="record_empty_month" tools:ignore="MissingTranslation">No records this month</string>
+    <string name="record_empty_day" tools:ignore="MissingTranslation">No records on this day</string>
+    <string name="record_duration" tools:ignore="MissingTranslation">Duration</string>
+    <string name="record_size" tools:ignore="MissingTranslation">Size</string>
+    <string name="record_collected" tools:ignore="MissingTranslation">Collected</string>
+    <string name="record_alarm_point" tools:ignore="MissingTranslation">Alarm</string>
+    <string name="record_seek_here" tools:ignore="MissingTranslation">Play from here</string>
+    <string name="record_speed" tools:ignore="MissingTranslation">Speed</string>
+    <string name="record_refresh_tip" tools:ignore="MissingTranslation">Alarms are stored asynchronously; refresh to see the latest</string>
+
+    <!-- ==================== 设置 ==================== -->
+    <string name="settings_title" tools:ignore="MissingTranslation">Settings</string>
+    <string name="settings_group_server" tools:ignore="MissingTranslation">Server</string>
+    <string name="settings_group_account" tools:ignore="MissingTranslation">Account</string>
+    <string name="settings_group_about" tools:ignore="MissingTranslation">About</string>
+    <string name="settings_about_version" tools:ignore="MissingTranslation">Version</string>
+    <string name="settings_logout" tools:ignore="MissingTranslation">Sign out</string>
+    <string name="settings_logout_confirm" tools:ignore="MissingTranslation">Sign out of the current account?</string>
+    <string name="settings_server_address" tools:ignore="MissingTranslation">Server address</string>
+    <string name="settings_account" tools:ignore="MissingTranslation">Account</string>
+
+    <!-- ==================== 错误提示 ==================== -->
+    <string name="err_no_network" tools:ignore="MissingTranslation">Network unavailable, please check your connection</string>
+    <string name="err_timeout" tools:ignore="MissingTranslation">Connection timed out</string>
+    <string name="err_server_unreachable" tools:ignore="MissingTranslation">Cannot reach server, please check the address and port</string>
+    <string name="err_unauthorized" tools:ignore="MissingTranslation">Session expired, please sign in again</string>
+    <string name="err_unknown" tools:ignore="MissingTranslation">Something went wrong</string>
+
+</resources>

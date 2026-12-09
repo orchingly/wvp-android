@@ -1,46 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- 语义化色板（Material3 命名约定）。Light 主题值为准，Dark 主题在 values-night/colors.xml 覆盖。业务代码请使用语义名，不要直接引用十六进制色值。 -->
+
+    <!-- 主色 -->
+    <color name="colorPrimary">#1B5E9E</color>
+    <color name="colorOnPrimary">#FFFFFF</color>
+    <color name="colorPrimaryContainer">#D6E4F7</color>
+    <color name="colorOnPrimaryContainer">#001C38</color>
+
+    <!-- 次要色（用于弱化操作/标签） -->
+    <color name="colorSecondary">#4F6479</color>
+    <color name="colorOnSecondary">#FFFFFF</color>
+    <color name="colorSecondaryContainer">#D3E5FB</color>
+    <color name="colorOnSecondaryContainer">#0B1D2C</color>
+
+    <!-- 表面与背景 -->
+    <color name="colorSurface">#FFFFFF</color>
+    <color name="colorOnSurface">#1A1C1E</color>
+    <color name="colorSurfaceVariant">#F5F7FA</color>
+    <color name="colorOnSurfaceVariant">#5A5F66</color>
+    <color name="colorSurfaceContainer">#FFFFFF</color>
+    <color name="colorSurfaceContainerHigh">#EEF1F5</color>
+
+    <!-- 描边与分割线 -->
+    <color name="colorOutline">#C4C7CC</color>
+    <color name="colorOutlineVariant">#E3E6EA</color>
+
+    <!-- 状态色 -->
+    <color name="colorError">#C5221F</color>
+    <color name="colorOnError">#FFFFFF</color>
+    <color name="colorErrorContainer">#FFDAD6</color>
+    <color name="colorOnErrorContainer">#410002</color>
+
+    <!-- 业务语义色：设备/通道在线状态 -->
+    <color name="colorOnline">#22A06B</color>
+    <color name="colorOffline">#9AA0A6</color>
+
+    <!-- 业务语义色：报警类型（时间轴标记） -->
+    <color name="colorAlarmMotion">#03A9F4</color>
+    <color name="colorAlarmPeople">#FF9800</color>
+    <color name="colorAlarmDefault">#C5221F</color>
+
+    <!-- 通用 -->
+    <color name="colorTransparent">#00000000</color>
+
+    <!-- 播放器专用（深色底，不随主题变化） -->
+    <color name="videoBackground">#000000</color>
+    <color name="videoOverlay">#99000000</color>
+    <color name="videoControlTint">#FFFFFF</color>
+
+    <!--
+      兼容别名：旧页面（待逐步迁移）仍在引用这些色值。
+      新代码请直接用上方语义化 Token，不要新增对以下名称的引用。
+    -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="white_press">#80FFFFFF</color>
     <color name="bg_mask">#1AFFFFFF</color>
-
-    <color name="ticket_check_bg">#00cc66</color>
-    <color name="ticket_check_fg">#FFFFF0</color>
-    <color name="transparent">#00000000</color>
+    <color name="transparent">@color/colorTransparent</color>
     <color name="blue">#03A9F4</color>
     <color name="red">#F44336</color>
 
     <!--Calender-->
-    <color name="colorPrimary">#ffffff</color>
     <color name="colorPrimaryDark">#ffffff</color>
     <color name="colorAccent">#ffffff</color>
+    <color name="line_color">@color/colorOutlineVariant</color>
+    <color name="content_background">@color/colorSurfaceVariant</color>
+    <color name="solar_background">@color/colorPrimary</color>
 
-    <color name="line_color">#e7e7e7</color>
-    <color name="content_background">#f2f2f2</color>
-    <color name="solar_background">#009988</color>
-
-    <color name="text_primary">#CC000000</color>
-    <color name="text_secondary">#99000000</color>
+    <color name="text_primary">@color/colorOnSurface</color>
+    <color name="text_secondary">@color/colorOnSurfaceVariant</color>
 
     <color name="progress_color_event_action_move">#CC03A9F4</color>
-<!--    <color name="progress_color_event_action_move_end">#1FFF9933</color>-->
-
     <color name="progress_color_event_people">#CCFF9800</color>
-<!--    <color name="progress_color_event_people_end">#1FFF0033</color>-->
 
+    <color name="ticket_check_bg">#00cc66</color>
+    <color name="ticket_check_fg">#FFFFF0</color>
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>
 
-    <color name="app_base_color">#1F4377</color>
+    <color name="app_base_color">@color/colorPrimary</color>
     <color name="app_base_color_press">#193964</color>
     <color name="app_base_color_disable">#731A3B68</color>
-
     <color name="app_base_color_gray">#808080</color>
-    <color name="app_base_bg">#FAFAFA</color>
-    <color name="app_base_item_bg">#FFFFFF</color>
-    <color name="app_base_item_bg_stroke">#DCDCDC</color>
+    <color name="app_base_bg">@color/colorSurfaceVariant</color>
+    <color name="app_base_item_bg">@color/colorSurface</color>
+    <color name="app_base_item_bg_stroke">@color/colorOutlineVariant</color>
 
     <color name="ptz_btn_color">#D8D8D8</color>
     <color name="ptz_btn_color_p">#808080</color>
+
 </resources>

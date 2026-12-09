@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ==================== 通用 ==================== -->
+    <string name="common_ok">确定</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_retry">重试</string>
+    <string name="common_refresh">刷新</string>
+    <string name="common_loading">加载中…</string>
+    <string name="common_empty">暂无数据</string>
+    <string name="common_back">返回</string>
+    <string name="common_save">保存</string>
+    <string name="common_more">加载更多</string>
+    <string name="common_no_more">没有更多了</string>
+
+    <!-- ==================== 底部导航 ==================== -->
+    <string name="nav_devices">设备</string>
+    <string name="nav_multi">多屏</string>
+    <string name="nav_record">录像</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- ==================== 登录 ==================== -->
+    <string name="login_title">登录</string>
+    <string name="login_subtitle">登录视频监控平台</string>
+    <string name="login_username">用户名</string>
+    <string name="login_password">密码</string>
+    <string name="login_remember">记住密码</string>
+    <string name="login_submit">登录</string>
+    <string name="login_server_settings">服务器设置</string>
+    <string name="login_err_username_empty">请输入用户名</string>
+    <string name="login_err_password_short">密码长度至少 5 位</string>
+
+    <!-- ==================== 服务器配置 ==================== -->
+    <string name="server_title">服务器设置</string>
+    <string name="server_host">服务器地址</string>
+    <string name="server_port">端口</string>
+    <string name="server_https">启用 HTTPS</string>
+    <string name="server_https_hint">服务器配置了有效 TLS 证书时开启</string>
+    <string name="server_test">测试连接</string>
+    <string name="server_test_ok">连接成功</string>
+    <string name="server_test_fail">连接失败</string>
+    <string name="server_err_host_empty">请输入服务器地址</string>
+    <string name="server_err_port_invalid">端口需在 1 到 65535 之间</string>
+
+    <!-- ==================== 设备列表 ==================== -->
+    <string name="device_title">设备列表</string>
+    <string name="device_search_hint">搜索设备</string>
+    <string name="device_filter_all">全部</string>
+    <string name="device_filter_online">在线</string>
+    <string name="device_filter_offline">离线</string>
+    <string name="device_empty">暂无设备</string>
+    <string name="device_channel_count">%1$d 个通道</string>
+    <string name="device_status_online">在线</string>
+    <string name="device_status_offline">离线</string>
+    <string name="device_action_sync">同步通道</string>
+    <string name="device_sync_started">正在同步通道…</string>
+    <string name="device_sync_done">同步完成，共 %1$d 个通道</string>
+    <string name="device_sync_failed">同步失败</string>
+
+    <!-- ==================== 通道列表 ==================== -->
+    <string name="channel_title">通道列表</string>
+    <string name="channel_empty">暂无通道</string>
+    <string name="channel_sub_dir">子目录</string>
+    <string name="channel_has_audio">含音频</string>
+    <string name="channel_ptz_ball">球机</string>
+    <string name="channel_ptz_fixed">固定</string>
+
+    <!-- ==================== 播放 ==================== -->
+    <string name="play_title">实时预览</string>
+    <string name="play_connecting">正在连接设备…</string>
+    <string name="play_failed">播放失败</string>
+    <string name="play_no_url">未获取到可用播放地址</string>
+    <string name="play_action_snapshot">截图</string>
+    <string name="play_action_ptz">云台</string>
+    <string name="play_action_record">云端录像</string>
+    <string name="play_action_fullscreen">全屏</string>
+    <string name="play_exit_fullscreen">退出全屏</string>
+    <string name="play_ptz_unsupported">该通道不支持云台控制</string>
+    <string name="play_ptz_speed">速度</string>
+    <string name="play_ptz_speed_slow">慢</string>
+    <string name="play_ptz_speed_normal">中</string>
+    <string name="play_ptz_speed_fast">快</string>
+    <string name="play_ptz_center">停止</string>
+    <string name="play_snapshot_saved">截图已保存</string>
+    <string name="play_snapshot_failed">截图失败</string>
+
+    <!-- ==================== 云端录像 ==================== -->
+    <string name="record_title">云端录像</string>
+    <string name="record_empty_month">本月无录像</string>
+    <string name="record_empty_day">当天无录像</string>
+    <string name="record_duration">时长</string>
+    <string name="record_size">大小</string>
+    <string name="record_collected">已收藏</string>
+    <string name="record_alarm_point">报警</string>
+    <string name="record_seek_here">从此处播放</string>
+    <string name="record_speed">倍速</string>
+    <string name="record_refresh_tip">报警为异步入库，可下拉刷新获取最新数据</string>
+
+    <!-- ==================== 设置 ==================== -->
+    <string name="settings_title">设置</string>
+    <string name="settings_group_server">服务器</string>
+    <string name="settings_group_account">账号</string>
+    <string name="settings_group_about">关于</string>
+    <string name="settings_about_version">版本</string>
+    <string name="settings_logout">退出登录</string>
+    <string name="settings_logout_confirm">确认退出当前账号？</string>
+    <string name="settings_server_address">服务器地址</string>
+    <string name="settings_account">登录账号</string>
+
+    <!-- ==================== 错误提示 ==================== -->
+    <string name="err_no_network">网络不可用，请检查网络连接</string>
+    <string name="err_timeout">连接超时</string>
+    <string name="err_server_unreachable">无法连接服务器，请检查地址和端口</string>
+    <string name="err_unauthorized">登录已失效，请重新登录</string>
+    <string name="err_unknown">出现异常，请稍后重试</string>
+
+</resources>

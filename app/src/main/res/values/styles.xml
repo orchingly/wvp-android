@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 卡片：简约风格，靠描边而非阴影区分层次 -->
+    <style name="Widget.Wvp.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">@dimen/radius_m</item>
+        <item name="cardElevation">@dimen/card_elevation</item>
+        <item name="strokeColor">@color/colorOutlineVariant</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardBackgroundColor">@color/colorSurface</item>
+        <item name="android:layout_marginStart">@dimen/space_l</item>
+        <item name="android:layout_marginEnd">@dimen/space_l</item>
+        <item name="android:layout_marginTop">@dimen/space_s</item>
+        <item name="android:layout_marginBottom">@dimen/space_s</item>
+    </style>
+
+    <!-- 列表内卡片：去掉外边距，由列表统一控制 -->
+    <style name="Widget.Wvp.Card.ListItem" parent="Widget.Wvp.Card">
+        <item name="android:layout_marginStart">0dp</item>
+        <item name="android:layout_marginEnd">0dp</item>
+        <item name="android:layout_marginTop">0dp</item>
+        <item name="android:layout_marginBottom">0dp</item>
+    </style>
+
+    <!--
+      顶栏
+      高度用 minHeight 而非 layout_height：
+      Edge-to-Edge 下状态栏高度会作为 paddingTop 加到 Toolbar 上，
+      若使用固定 layout_height，内容区会被 padding 挤到底部，
+      导致导航图标与标题错位。
+    -->
+    <style name="Widget.Wvp.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:minHeight">@dimen/toolbar_height</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Wvp.TitleMedium</item>
+        <item name="titleTextColor">@color/colorOnSurface</item>
+        <item name="android:background">@color/colorSurface</item>
+        <item name="navigationIconTint">@color/colorOnSurface</item>
+        <item name="titleCentered">false</item>
+        <item name="contentInsetStartWithNavigation">@dimen/space_xs</item>
+    </style>
+
+    <!-- 主按钮 -->
+    <style name="Widget.Wvp.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="cornerRadius">@dimen/radius_s</item>
+        <item name="android:textAppearance">@style/TextAppearance.Wvp.TitleSmall</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <!-- 文字按钮 -->
+    <style name="Widget.Wvp.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:textAppearance">@style/TextAppearance.Wvp.TitleSmall</item>
+    </style>
+
+    <!-- 输入框 -->
+    <style name="Widget.Wvp.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">@dimen/radius_s</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_s</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_s</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_s</item>
+        <item name="boxStrokeColor">@color/colorPrimary</item>
+        <item name="hintTextColor">@color/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- 筛选 Chip -->
+    <style name="Widget.Wvp.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/TextAppearance.Wvp.LabelSmall</item>
+        <item name="chipMinHeight">32dp</item>
+    </style>
+
+    <!-- 播放页操作按钮 -->
+    <style name="Widget.Wvp.PlayerAction" parent="">
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:paddingTop">@dimen/space_xs</item>
+        <item name="android:paddingBottom">@dimen/space_xs</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- 设置页条目 -->
+    <style name="Widget.Wvp.SettingsItem" parent="">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:paddingStart">@dimen/space_l</item>
+        <item name="android:paddingEnd">@dimen/space_l</item>
+        <item name="android:paddingTop">@dimen/space_m</item>
+        <item name="android:paddingBottom">@dimen/space_m</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- 分割线 -->
+    <style name="Widget.Wvp.Divider" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">@color/colorOutlineVariant</item>
+    </style>
+
+    <!-- 小标签：通道能力标识（球机/含音频/子目录） -->
+    <style name="Widget.Wvp.Badge" parent="">
+        <item name="android:background">@drawable/bg_badge</item>
+        <item name="android:paddingStart">@dimen/space_s</item>
+        <item name="android:paddingEnd">@dimen/space_s</item>
+        <item name="android:paddingTop">@dimen/space_xxs</item>
+        <item name="android:paddingBottom">@dimen/space_xxs</item>
+        <item name="android:textAppearance">@style/TextAppearance.Wvp.LabelSmall</item>
+        <item name="android:textColor">@color/colorOnPrimaryContainer</item>
+    </style>
+
+    <!-- 弹窗 -->
+    <style name="ThemeOverlay.Wvp.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Wvp.Dialog</item>
+    </style>
+
+    <style name="ShapeAppearance.Wvp.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_l</item>
+    </style>
+
+    <!-- 底部导航 -->
+    <style name="Widget.Wvp.BottomNavigationView" parent="Widget.Material3.BottomNavigationView">
+        <item name="itemIconTint">@color/selector_bottom_nav_tint</item>
+        <item name="itemTextColor">@color/selector_bottom_nav_tint</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.Wvp.BottomNav.ActiveIndicator</item>
+        <item name="backgroundTint">@color/colorSurface</item>
+        <item name="elevation">8dp</item>
+        <item name="labelVisibilityMode">labeled</item>
+    </style>
+
+    <style name="Widget.Wvp.BottomNav.ActiveIndicator"
+        parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/colorPrimaryContainer</item>
+    </style>
+
+</resources>
