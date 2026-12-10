@@ -70,7 +70,7 @@
                             android:layout_marginEnd="@dimen/space_s"
                             android:textAppearance="@style/TextAppearance.Wvp.BodySmall"
                             android:textColor="@color/colorOnSurfaceVariant"
-                            tools:text="http://dailys.top:18080" />
+                            tools:text="http://example.com:18080" />
 
                         <ImageView
                             android:layout_width="20dp"

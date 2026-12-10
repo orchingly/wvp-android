@@ -144,6 +144,33 @@
             android:name="play_supports_ptz"
             app:argType="boolean"
             android:defaultValue="false" />
+        <action
+            android:id="@+id/action_player_to_cloud_record"
+            app:destination="@id/cloudRecordFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/no_anim"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <!-- 云端录像播放 -->
+    <fragment
+        android:id="@+id/cloudRecordFragment"
+        android:name="com.ly.wvp.device.record.CloudRecordFragment"
+        android:label="@string/record_title"
+        tools:layout="@layout/fragment_cloud_record">
+        <argument
+            android:name="record_device_id"
+            app:argType="string"
+            android:defaultValue="" />
+        <argument
+            android:name="record_channel_id"
+            app:argType="string"
+            android:defaultValue="" />
+        <argument
+            android:name="record_channel_name"
+            app:argType="string"
+            android:defaultValue="" />
     </fragment>
 
 </navigation>

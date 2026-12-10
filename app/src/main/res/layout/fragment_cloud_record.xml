@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorSurfaceVariant"
+    android:orientation="vertical"
+    tools:context=".device.record.CloudRecordFragment">
+
+    <!-- 顶栏 -->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Wvp.Toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/record_title" />
+
+    <!-- ==================== 播放器区域 ==================== -->
+    <FrameLayout
+        android:id="@+id/player_container"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:background="@color/videoBackground">
+
+        <com.ly.wvp.record.play.SampleCoverVideo
+            android:id="@+id/player"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- 加载遮罩 -->
+        <LinearLayout
+            android:id="@+id/overlay_loading"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/videoOverlay"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.ly.wvp.widget.DotsLoadingView
+                android:layout_width="20dp"
+                android:layout_height="20dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:text="@string/record_loading"
+                android:textColor="@color/videoControlTint"
+                android:textAppearance="@style/TextAppearance.Wvp.BodySmall" />
+        </LinearLayout>
+
+        <!-- 无录像时的空态 -->
+        <TextView
+            android:id="@+id/tv_player_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="@string/record_empty_day"
+            android:textColor="@color/videoControlTint"
+            android:textAppearance="@style/TextAppearance.Wvp.BodyMedium"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- ==================== 日期栏（折叠态） ==================== -->
+    <LinearLayout
+        android:id="@+id/bar_date"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/touch_target_min"
+        android:background="@color/colorSurface"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_l"
+        android:paddingEnd="@dimen/space_l">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@string/record_calendar"
+            android:src="@drawable/ic_chevron_right"
+            app:tint="@color/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/tv_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:textAppearance="@style/TextAppearance.Wvp.TitleSmall"
+            tools:text="2026-12-09" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tv_summary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Wvp.BodySmall"
+            tools:text="18 段 · 2.3 GB" />
+    </LinearLayout>
+
+    <View style="@style/Widget.Wvp.Divider" />
+
+    <!-- ==================== 日历展开区（默认隐藏） ==================== -->
+    <com.ly.wvp.calendar.CalendarView
+        android:id="@+id/calendar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/colorSurface"
+        android:visibility="gone" />
+
+    <!-- ==================== 片段列表 + 竖向时间墙 ==================== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <com.ly.wvp.widget.StateLayout
+            android:id="@+id/state_layout"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_segments"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingTop="@dimen/space_s"
+                android:paddingBottom="@dimen/space_l"
+                android:scrollbars="vertical" />
+        </com.ly.wvp.widget.StateLayout>
+
+        <!-- 竖向时间墙（滚轮式）：一整天的录像分布，上下滑动选择时刻 -->
+        <com.ly.wvp.widget.RecordTimeWallView
+            android:id="@+id/time_wall"
+            android:layout_width="76dp"
+            android:layout_height="match_parent"
+            android:background="@color/colorSurface"
+            android:paddingTop="@dimen/space_s"
+            android:paddingBottom="@dimen/space_s" />
+    </LinearLayout>
+
+</LinearLayout>

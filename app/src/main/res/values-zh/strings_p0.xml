@@ -95,6 +95,15 @@
     <string name="record_seek_here">从此处播放</string>
     <string name="record_speed">倍速</string>
     <string name="record_refresh_tip">报警为异步入库，可下拉刷新获取最新数据</string>
+    <string name="record_loading">加载中…</string>
+    <string name="record_calendar">日历</string>
+    <string name="record_summary">%1$d 段 · %2$s</string>
+    <string name="record_collect">收藏</string>
+    <string name="record_uncollect">取消收藏</string>
+    <string name="record_playing">播放中</string>
+    <string name="record_time_range">%1$s - %2$s</string>
+    <string name="record_meta">%1$s · %2$s</string>
+    <string name="record_date_format">%1$d-%2$02d-%3$02d</string>
 
     <!-- ==================== 设置 ==================== -->
     <string name="settings_title">设置</string>

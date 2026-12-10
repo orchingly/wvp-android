@@ -39,6 +39,9 @@
     <color name="colorAlarmPeople">#FFB74D</color>
     <color name="colorAlarmDefault">#FF897D</color>
 
+    <!-- 时间轴：已播 / 非选中录像段（弱化） -->
+    <color name="colorTimelineWatched">#4C6C8A</color>
+
     <color name="colorTransparent">#00000000</color>
 
 </resources>

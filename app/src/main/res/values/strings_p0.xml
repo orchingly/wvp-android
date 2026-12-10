@@ -95,6 +95,16 @@
     <string name="record_seek_here" tools:ignore="MissingTranslation">Play from here</string>
     <string name="record_speed" tools:ignore="MissingTranslation">Speed</string>
     <string name="record_refresh_tip" tools:ignore="MissingTranslation">Alarms are stored asynchronously; refresh to see the latest</string>
+    <string name="record_loading" tools:ignore="MissingTranslation">Loading…</string>
+    <string name="record_calendar" tools:ignore="MissingTranslation">Calendar</string>
+    <string name="record_summary" tools:ignore="MissingTranslation">%1$d clips · %2$s</string>
+    <string name="record_collect" tools:ignore="MissingTranslation">Collect</string>
+    <string name="record_uncollect" tools:ignore="MissingTranslation">Remove from collection</string>
+    <string name="record_playing" tools:ignore="MissingTranslation">Playing</string>
+    <string name="record_time_range" tools:ignore="MissingTranslation">%1$s - %2$s</string>
+    <string name="record_meta" tools:ignore="MissingTranslation">%1$s · %2$s</string>
+    <string name="record_date_format" tools:ignore="MissingTranslation">%1$d-%2$02d-%3$02d</string>
+    <string name="record_no_video_here" tools:ignore="MissingTranslation">No recording at this time</string>
 
     <!-- ==================== 设置 ==================== -->
     <string name="settings_title" tools:ignore="MissingTranslation">Settings</string>

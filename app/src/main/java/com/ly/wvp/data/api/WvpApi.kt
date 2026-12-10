@@ -215,9 +215,83 @@ class WvpApi(private val configProvider: () -> SettingsConfig) {
      * 服务端返回 httpPath/httpsPath 直链（ZLM downloadFile），
      * 本环境 ZLM 未开启 general.secret，可直接播放。
      */
+    /**
+     * 加载录像文件形成播放地址。
+     *
+     * 这是云端录像【播放】的正确接口，返回与直播相同的 [StreamContentDto]，
+     * 含 ws_flv / fmp4 / hls 等标准流地址。
+     *
+     * 注意：不要用 [recordPlayPath]，那个是 ZLM 的 downloadFile 直链，
+     * 仅适用于浏览器下载，且在新版 ZLM 下需要 secret 鉴权（会 401）。
+     *
+     * @param app 应用名，通常为 "rtp"
+     * @param stream 流 ID，格式 {设备国标号}_{通道国标号}
+     * @param cloudRecordId 录像记录 ID
+     */
+    fun loadRecord(app: String, stream: String, cloudRecordId: Int): StreamContentDto? =
+        WvpClient.get(
+            config, "/api/cloud/record/loadRecord",
+            mapOf(
+                "app" to app,
+                "stream" to stream,
+                "cloudRecordId" to cloudRecordId.toString()
+            )
+        ).unwrap(StreamContentDto::class.java)
+
+    /**
+     * 定位录像播放进度。
+     *
+     * 云端录像通过 loadRecord 得到的是 mp4 实时转码流，
+     * 客户端播放器内的 seek 对它无效（会一直转圈），
+     * 必须由服务端让 ZLM 转码时跳到指定位置。
+     *
+     * @param mediaServerId 流所属节点 ID，取自 [StreamContentDto.mediaServerId]
+     * @param app 应用名，取自 [StreamContentDto.app]
+     * @param stream 流 ID，取自 [StreamContentDto.stream]（注意是 loadRecord 生成的临时流）
+     * @param seek 定位位置，**单位毫秒**（与 Web 端一致，从录像开始算起）
+     * @param schema 与当前播放协议一致，fmp4 流传 "fmp4"，否则 "ts"
+     */
+    fun seekRecord(
+        mediaServerId: String,
+        app: String,
+        stream: String,
+        seek: Double,
+        schema: String = "fmp4"
+    ) {
+        WvpClient.get(
+            config, "/api/cloud/record/seek",
+            mapOf(
+                "mediaServerId" to mediaServerId,
+                "app" to app,
+                "stream" to stream,
+                "seek" to seek.toString(),
+                "schema" to schema
+            )
+        )
+    }
+
+    /**
+     * 获取录像【下载】地址。
+     *
+     * 返回 ZLM 的 downloadFile 直链，仅供下载文件使用；
+     * 新版 ZLM 开启 API 鉴权时会返回 401，因此不能用于播放。
+     */
     fun recordPlayPath(recordId: Int): DownloadFileDto? =
         WvpClient.get(config, "/api/cloud/record/play/path", mapOf("recordId" to recordId.toString()))
             .unwrap(DownloadFileDto::class.java)
+
+    /**
+     * 收藏 / 取消收藏单个录像文件。
+     *
+     * @param collect true 收藏；false 取消收藏
+     * @return 受影响的行数（1 表示成功，0 表示未找到记录）
+     */
+    fun setRecordCollect(recordId: Int, collect: Boolean): Int {
+        val path = if (collect) "/api/cloud/record/collect/add"
+        else "/api/cloud/record/collect/delete"
+        return WvpClient.get(config, path, mapOf("recordId" to recordId.toString()))
+            .unwrap(Int::class.javaObjectType) ?: 0
+    }
 
     // ---------------------------------------------------------------------
     // 报警

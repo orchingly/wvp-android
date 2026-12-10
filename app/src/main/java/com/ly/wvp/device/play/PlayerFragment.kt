@@ -20,6 +20,7 @@ import androidx.navigation.fragment.findNavController
 import com.ly.wvp.R
 import com.ly.wvp.databinding.FragmentPlayerBinding
 import com.ly.wvp.device.channel.ChannelListFragment
+import com.ly.wvp.device.record.CloudRecordFragment
 import com.ly.wvp.util.applyNavigationBarPadding
 import com.ly.wvp.util.applyStatusBarPadding
 import com.shuyu.gsyvideoplayer.GSYVideoManager
@@ -184,7 +185,14 @@ class PlayerFragment : Fragment() {
         binding.actionPtz.setOnClickListener { togglePtzPanel() }
 
         binding.actionRecord.setOnClickListener {
-            Toast.makeText(requireContext(), "云端录像将在下个迭代接入", Toast.LENGTH_SHORT).show()
+            findNavController().navigate(
+                R.id.action_player_to_cloud_record,
+                Bundle().apply {
+                    putString(CloudRecordFragment.ARG_DEVICE_ID, deviceId)
+                    putString(CloudRecordFragment.ARG_CHANNEL_ID, channelId)
+                    putString(CloudRecordFragment.ARG_CHANNEL_NAME, channelName)
+                }
+            )
         }
 
         binding.actionFullscreen.setOnClickListener { enterFullscreen() }
