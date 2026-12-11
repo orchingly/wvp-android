@@ -79,6 +79,7 @@
         android:paddingEnd="@dimen/space_l">
 
         <ImageView
+            android:id="@+id/iv_arrow"
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:contentDescription="@string/record_calendar"
@@ -108,45 +109,53 @@
 
     <View style="@style/Widget.Wvp.Divider" />
 
-    <!-- ==================== 日历展开区（默认隐藏） ==================== -->
-    <com.ly.wvp.calendar.CalendarView
-        android:id="@+id/calendar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/colorSurface"
-        android:visibility="gone" />
-
-    <!-- ==================== 片段列表 + 竖向时间墙 ==================== -->
-    <LinearLayout
+    <!-- ==================== 片段列表容器（含悬浮日历） ==================== -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="horizontal">
+        android:layout_weight="1">
 
-        <com.ly.wvp.widget.StateLayout
-            android:id="@+id/state_layout"
-            android:layout_width="0dp"
+        <!-- 片段列表 + 竖向时间墙 -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_weight="1">
+            android:orientation="horizontal">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_segments"
-                android:layout_width="match_parent"
+            <com.ly.wvp.widget.StateLayout
+                android:id="@+id/state_layout"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingTop="@dimen/space_s"
-                android:paddingBottom="@dimen/space_l"
-                android:scrollbars="vertical" />
-        </com.ly.wvp.widget.StateLayout>
+                android:layout_weight="1">
 
-        <!-- 竖向时间墙（滚轮式）：一整天的录像分布，上下滑动选择时刻 -->
-        <com.ly.wvp.widget.RecordTimeWallView
-            android:id="@+id/time_wall"
-            android:layout_width="76dp"
-            android:layout_height="match_parent"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recycler_segments"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingTop="@dimen/space_s"
+                    android:paddingBottom="@dimen/space_l"
+                    android:scrollbars="vertical" />
+            </com.ly.wvp.widget.StateLayout>
+
+            <!-- 竖向时间墙（滚轮式）：一整天的录像分布，上下滑动选择时刻 -->
+            <com.ly.wvp.widget.RecordTimeWallView
+                android:id="@+id/time_wall"
+                android:layout_width="76dp"
+                android:layout_height="match_parent"
+                android:background="@color/colorSurface"
+                android:paddingTop="@dimen/space_s"
+                android:paddingBottom="@dimen/space_s" />
+        </LinearLayout>
+
+        <!-- 日历展开区：悬浮覆盖在列表上方 -->
+        <com.ly.wvp.calendar.CalendarView
+            android:id="@+id/calendar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:background="@color/colorSurface"
-            android:paddingTop="@dimen/space_s"
-            android:paddingBottom="@dimen/space_s" />
-    </LinearLayout>
+            android:elevation="8dp"
+            android:visibility="gone" />
+
+    </FrameLayout>
 
 </LinearLayout>

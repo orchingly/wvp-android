@@ -230,10 +230,7 @@ class CloudRecordViewModel : ViewModel() {
                         totalSize = records.sumOf { r -> r.fileSize }
                     )
                 }
-                // 有录像则自动从第一段开始播放
-                if (records.isNotEmpty()) {
-                    playIndex(0)
-                }
+
             }.onFailure { e ->
                 _state.update { it.copy(loading = false, error = resolveError(e)) }
             }

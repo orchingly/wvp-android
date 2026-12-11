@@ -29,6 +29,7 @@ import com.ly.wvp.databinding.FragmentCloudRecordBinding
 import com.ly.wvp.util.FormatUtil
 import com.ly.wvp.util.applyNavigationBarPadding
 import com.ly.wvp.util.applyStatusBarPadding
+import com.ly.wvp.widget.RecordTimeWallView
 import com.ly.wvp.widget.RecordTimelineView
 import com.shuyu.gsyvideoplayer.GSYVideoManager
 import com.shuyu.gsyvideoplayer.builder.GSYVideoOptionBuilder
@@ -163,6 +164,8 @@ class CloudRecordFragment : Fragment() {
      *
      * 坐标单位：当天 0 点起的秒数。
      */
+    private var lastWallAlarms: List<RecordTimeWallView.TimeWallAlarm>? = null
+
     private fun renderTimeline(state: CloudRecordPlayState) {
         val dayStart = state.selectedDayStart
 
@@ -174,12 +177,21 @@ class CloudRecordFragment : Fragment() {
             if (end > start) start to end else null
         }
 
-        // 竖向时间墙：同一份录像段数据，线性映射后渲染。
-        // 仅当录像段实际变化（切日期 / 重新加载）时才重建，避免每次播放进度
-        // 更新都重算布局并打断用户正在进行的拖动。
-        if (segments != lastWallSegments) {
+        val alarms = state.alarms.mapNotNull { alarm ->
+            val sec = ((alarm.alarmTime - dayStart) / 1000).toInt()
+            if (sec in 0..CloudRecordPlayState.SECONDS_PER_DAY) {
+                RecordTimeWallView.TimeWallAlarm(
+                    sec = sec,
+                    type = alarm.alarmType,
+                    description = com.ly.wvp.data.api.dto.AlarmType.descriptionOf(alarm.alarmType)
+                )
+            } else null
+        }
+
+        if (segments != lastWallSegments || alarms != lastWallAlarms) {
             lastWallSegments = segments
-            binding.timeWall.setSegments(segments)
+            lastWallAlarms = alarms
+            binding.timeWall.setSegmentsAndAlarms(segments, alarms)
         }
     }
 
@@ -214,8 +226,25 @@ class CloudRecordFragment : Fragment() {
         // 主题色跟随应用
         binding.calendar.setThemeColor(
             requireContext().getColor(R.color.colorPrimary),
-            requireContext().getColor(R.color.colorPrimaryContainer)
+            requireContext().getColor(R.color.colorOnline)
         )
+        // 显式指定有标记日期的数字文字颜色为深色（colorOnSurface），避免默认白色导致日期数字不可见
+        binding.calendar.setSchemeColor(
+            requireContext().getColor(R.color.colorOnline),
+            requireContext().getColor(R.color.colorOnSurface),
+            requireContext().getColor(R.color.colorOnSurfaceVariant)
+        )
+
+        // 预热（Warm-up）：在页面初始化后利用空闲帧提前对 CalendarView 进行一次测量与布局构建，
+        // 避免用户第一次点击展开时发生冷启动 Measure/Layout 导致卡顿。
+        binding.calendar.post {
+            _binding?.let { b ->
+                b.calendar.visibility = View.INVISIBLE
+                b.calendar.post {
+                    b.calendar.visibility = View.GONE
+                }
+            }
+        }
     }
 
     private fun toggleCalendar() {
@@ -224,23 +253,57 @@ class CloudRecordFragment : Fragment() {
 
     private fun expandCalendar() {
         calendarExpanded = true
-        binding.calendar.isVisible = true
-        // 展开后滚动到当前选中日期
+        binding.ivArrow.animate().rotation(90f).setDuration(200).start()
+
+        val calendarView = binding.calendar
+        calendarView.visibility = View.VISIBLE
+        
+        // 动态测量高度以便做从上往下的滑入展开动画
+        if (calendarView.height == 0) {
+            calendarView.measure(
+                View.MeasureSpec.makeMeasureSpec(binding.root.width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+        }
+        val targetHeight = if (calendarView.measuredHeight > 0) calendarView.measuredHeight else dpToPx(300f).toInt()
+        calendarView.translationY = -targetHeight.toFloat()
+        calendarView.animate()
+            .translationY(0f)
+            .setDuration(250)
+            .setInterpolator(android.view.animation.DecelerateInterpolator())
+            .start()
+
         val state = viewModel.state.value
         if (state.selectedDayStart > 0) {
             val cal = JCalendar.getInstance().apply { timeInMillis = state.selectedDayStart }
-            binding.calendar.scrollToCalendar(
-                cal.get(JCalendar.YEAR),
-                cal.get(JCalendar.MONTH) + 1,
-                cal.get(JCalendar.DAY_OF_MONTH)
-            )
+            calendarView.post {
+                calendarView.scrollToCalendar(
+                    cal.get(JCalendar.YEAR),
+                    cal.get(JCalendar.MONTH) + 1,
+                    cal.get(JCalendar.DAY_OF_MONTH)
+                )
+            }
         }
     }
 
     private fun collapseCalendar() {
         calendarExpanded = false
-        binding.calendar.isVisible = false
+        binding.ivArrow.animate().rotation(0f).setDuration(200).start()
+
+        val calendarView = binding.calendar
+        val heightToHide = if (calendarView.height > 0) calendarView.height.toFloat() else dpToPx(300f)
+        calendarView.animate()
+            .translationY(-heightToHide)
+            .setDuration(200)
+            .setInterpolator(android.view.animation.AccelerateInterpolator())
+            .withEndAction {
+                calendarView.visibility = View.GONE
+                calendarView.translationY = 0f
+            }
+            .start()
     }
+
+    private fun dpToPx(dp: Float): Float = dp * resources.displayMetrics.density
 
     // ---------------------------------------------------------------------
     // 列表
@@ -267,6 +330,7 @@ class CloudRecordFragment : Fragment() {
                     renderTimeline(state)
                     renderList(state)
                     renderPlayerOverlay(state)
+                    renderCalendarSchemes(state.recordDates)
 
                     state.error?.let {
                         Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
@@ -275,6 +339,33 @@ class CloudRecordFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private var lastRecordDates: Set<String>? = null
+
+    private fun renderCalendarSchemes(recordDates: Set<String>) {
+        if (recordDates == lastRecordDates) return
+        lastRecordDates = recordDates
+
+        val map = HashMap<String, Calendar>()
+        val schemeColor = requireContext().getColor(R.color.colorOnline)
+        for (dateStr in recordDates) {
+            val parts = dateStr.split("-")
+            if (parts.size == 3) {
+                val year = parts[0].toIntOrNull() ?: continue
+                val month = parts[1].toIntOrNull() ?: continue
+                val day = parts[2].toIntOrNull() ?: continue
+
+                val calendar = Calendar()
+                calendar.year = year
+                calendar.month = month
+                calendar.day = day
+                calendar.scheme = "云"
+                calendar.schemeColor = schemeColor
+                map[calendar.toString()] = calendar
+            }
+        }
+        binding.calendar.setSchemeDate(map)
     }
 
     private fun renderDateBar(state: CloudRecordPlayState) {
@@ -417,6 +508,8 @@ class CloudRecordFragment : Fragment() {
                 kotlinx.coroutines.delay(200)
                 val b = _binding ?: break
                 if (!hasStartedPlayback) continue
+                // 展开日历时暂停进度同步定时器，彻底释放主线程资源，保证日历操作零卡顿
+                if (calendarExpanded) continue
 
                 val position = b.player.currentPositionWhenPlaying
 
