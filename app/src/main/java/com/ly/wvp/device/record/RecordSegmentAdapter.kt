@@ -16,7 +16,7 @@ import com.ly.wvp.util.FormatUtil
  * 云端录像片段列表。
  *
  * 展示时间段、时长、文件大小，并支持收藏切换。
- * 正在播放的片段左侧显示一条主题色竖条。
+ * 正在播放的片段卡片描边高亮（activated）。
  *
  * 交互：
  *  - 普通模式：点击播放、点收藏星标切换收藏
@@ -84,13 +84,14 @@ class RecordSegmentAdapter(
                 FormatUtil.formatFileSize(record.fileSize)
             )
 
-            binding.indicatorPlaying.isVisible = item.playing
-
             // 批量选中态：显示复选框，隐藏收藏星标（避免误触），整项点击用于切换选中
             binding.cbSelect.isVisible = item.selectionMode
             binding.cbSelect.isChecked = item.selected
             binding.btnCollect.isVisible = !item.selectionMode
+
+            // 卡片高亮：批量选中态只以 checked 为准；非选中模式时用 activated 标识正在播放
             binding.cardRoot.isChecked = item.selectionMode && item.selected
+            binding.cardRoot.isActivated = item.playing && !item.selectionMode
 
             binding.btnCollect.setImageResource(
                 if (record.collect) R.drawable.ic_star_filled else R.drawable.ic_star_outline

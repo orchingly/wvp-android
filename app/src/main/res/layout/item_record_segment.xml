@@ -24,16 +24,6 @@
         android:paddingEnd="@dimen/space_s"
         android:paddingBottom="@dimen/space_m">
 
-        <!-- 播放中标识 -->
-        <View
-            android:id="@+id/indicator_playing"
-            android:layout_width="3dp"
-            android:layout_height="0dp"
-            android:background="@color/colorPrimary"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
         <!-- 批量选中时的复选框，非选中模式下隐藏 -->
         <CheckBox
             android:id="@+id/cb_select"

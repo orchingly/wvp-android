@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  卡片描边色：
+  - state_checked：批量选中态（勾选框选中）
+  - state_activated：正在播放的条目（聚焦高亮）
+  两者都使用主题色描边，视觉上与普通条目区分开。
+-->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true" android:color="@color/colorPrimary" />
+    <item android:state_activated="true" android:color="@color/colorPrimary" />
     <item android:color="@color/colorOutlineVariant" />
 </selector>
