@@ -17,14 +17,29 @@ import com.ly.wvp.util.FormatUtil
  *
  * 展示时间段、时长、文件大小，并支持收藏切换。
  * 正在播放的片段左侧显示一条主题色竖条。
+ *
+ * 交互：
+ *  - 普通模式：点击播放、点收藏星标切换收藏
+ *  - 长按任意一项进入批量选中模式，此时显示复选框，点击整项切换选中状态
  */
 class RecordSegmentAdapter(
     private val onPlay: (index: Int, record: CloudRecordDto) -> Unit,
-    private val onToggleCollect: (record: CloudRecordDto) -> Unit
+    private val onToggleCollect: (record: CloudRecordDto) -> Unit,
+    private val onLongPress: (record: CloudRecordDto) -> Unit,
+    private val onToggleSelect: (record: CloudRecordDto) -> Unit
 ) : ListAdapter<RecordSegmentAdapter.SegmentItem, RecordSegmentAdapter.Holder>(DIFF) {
 
-    /** 列表项：片段 + 是否正在播放 */
-    data class SegmentItem(val record: CloudRecordDto, val playing: Boolean)
+    /**
+     * 列表项：片段 + 是否正在播放 + 是否处于批量选中态。
+     *
+     * [selected] 只在 [selectionMode] 为 true 时有意义。
+     */
+    data class SegmentItem(
+        val record: CloudRecordDto,
+        val playing: Boolean,
+        val selectionMode: Boolean = false,
+        val selected: Boolean = false
+    )
 
     init {
         // 用稳定的 id 让 RecyclerView 能正确复用 ViewHolder：
@@ -71,6 +86,12 @@ class RecordSegmentAdapter(
 
             binding.indicatorPlaying.isVisible = item.playing
 
+            // 批量选中态：显示复选框，隐藏收藏星标（避免误触），整项点击用于切换选中
+            binding.cbSelect.isVisible = item.selectionMode
+            binding.cbSelect.isChecked = item.selected
+            binding.btnCollect.isVisible = !item.selectionMode
+            binding.cardRoot.isChecked = item.selectionMode && item.selected
+
             binding.btnCollect.setImageResource(
                 if (record.collect) R.drawable.ic_star_filled else R.drawable.ic_star_outline
             )
@@ -81,7 +102,13 @@ class RecordSegmentAdapter(
                 if (record.collect) R.string.record_uncollect else R.string.record_collect
             )
 
-            binding.root.setOnClickListener { onPlay(position, record) }
+            binding.root.setOnClickListener {
+                if (item.selectionMode) onToggleSelect(record) else onPlay(position, record)
+            }
+            binding.root.setOnLongClickListener {
+                if (!item.selectionMode) onLongPress(record)
+                true
+            }
             binding.btnCollect.setOnClickListener { onToggleCollect(record) }
         }
     }

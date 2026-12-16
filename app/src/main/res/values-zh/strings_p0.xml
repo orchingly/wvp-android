@@ -104,6 +104,15 @@
     <string name="record_time_range">%1$s - %2$s</string>
     <string name="record_meta">%1$s · %2$s</string>
     <string name="record_date_format">%1$d-%2$02d-%3$02d</string>
+    <string name="record_delete">删除</string>
+    <string name="record_delete_confirm_title">删除录像</string>
+    <string name="record_delete_confirm_msg">确定要删除选中的 %1$d 个录像文件吗？删除后不可恢复。</string>
+    <string name="record_only_collected">只看收藏</string>
+    <string name="record_select_all">全选</string>
+    <string name="record_selected_count">已选 %1$d 项</string>
+    <string name="record_cancel_selection">取消全选</string>
+    <string name="record_exit_selection">完成</string>
+    <string name="record_empty_collected">当天没有收藏的录像</string>
 
     <!-- ==================== 设置 ==================== -->
     <string name="settings_title">设置</string>

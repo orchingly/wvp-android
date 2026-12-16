@@ -293,6 +293,19 @@ class WvpApi(private val configProvider: () -> SettingsConfig) {
             .unwrap(Int::class.javaObjectType) ?: 0
     }
 
+    /**
+     * 删除云端录像文件。
+     *
+     * @param ids 录像 ID 列表
+     */
+    fun deleteRecords(ids: List<Int>) {
+        val response = WvpClient.deleteJson(
+            config, "/api/cloud/record/delete",
+            mapOf("ids" to ids)
+        )
+        response.unwrap(Any::class.java)
+    }
+
     // ---------------------------------------------------------------------
     // 报警
     // ---------------------------------------------------------------------

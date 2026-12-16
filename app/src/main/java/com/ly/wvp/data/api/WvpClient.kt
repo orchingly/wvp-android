@@ -121,6 +121,18 @@ object WvpClient {
         return execute(config, request)
     }
 
+    fun deleteJson(config: SettingsConfig, path: String, body: Any? = null): WvpResponse {
+        val urlBuilder = baseUrl(config)
+        path.trim('/').split('/').forEach { if (it.isNotEmpty()) urlBuilder.addPathSegment(it) }
+
+        val json = if (body == null) "{}" else gson.toJson(body)
+        val request = Request.Builder()
+            .url(urlBuilder.build())
+            .delete(json.toRequestBody(jsonMediaType))
+            .build()
+        return execute(config, request)
+    }
+
     fun postForm(config: SettingsConfig, path: String, form: Map<String, String?> = emptyMap()): WvpResponse {
         val urlBuilder = baseUrl(config)
         path.trim('/').split('/').forEach { if (it.isNotEmpty()) urlBuilder.addPathSegment(it) }

@@ -2,12 +2,18 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card_root"
     style="@style/Widget.Wvp.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:clickable="true"
     android:focusable="true"
-    app:rippleColor="@color/colorPrimaryContainer">
+    android:checkable="true"
+    app:checkedIcon="@null"
+    app:checkedIconVisible="false"
+    app:rippleColor="@color/colorPrimaryContainer"
+    app:strokeColor="@color/selector_card_stroke"
+    app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -28,14 +34,28 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- 批量选中时的复选框，非选中模式下隐藏 -->
+        <CheckBox
+            android:id="@+id/cb_select"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible" />
+
         <!-- 时间段 -->
         <TextView
             android:id="@+id/tv_time_range"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_xs"
             android:textAppearance="@style/TextAppearance.Wvp.TitleSmall"
             app:layout_constraintEnd_toStartOf="@id/btn_collect"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toEndOf="@id/cb_select"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="09:12:33 - 09:17:33" />
 
@@ -47,7 +67,7 @@
             android:layout_marginTop="@dimen/space_xxs"
             android:textAppearance="@style/TextAppearance.Wvp.BodySmall"
             app:layout_constraintEnd_toStartOf="@id/btn_collect"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toEndOf="@id/cb_select"
             app:layout_constraintTop_toBottomOf="@id/tv_time_range"
             tools:text="05:00 · 128 MB" />
 

@@ -188,7 +188,10 @@ class CloudRecordViewModel : ViewModel() {
                     error = null,
                     selectedDayStart = dayStart,
                     playingIndex = -1,
-                    playheadSec = 0
+                    playheadSec = 0,
+                    // 切天时退出批量选中态，避免选中项跨天残留
+                    selectionMode = false,
+                    selectedIds = emptySet()
                 )
             }
 
@@ -249,7 +252,7 @@ class CloudRecordViewModel : ViewModel() {
      *                       因为 loadMP4File 建流总是从第 0 帧开始推。
      */
     fun playIndex(index: Int, startOffsetSec: Int = 0) {
-        val records = _state.value.records
+        val records = _state.value.visibleRecords
         val record = records.getOrNull(index) ?: return
         val offsetSec = startOffsetSec.coerceIn(0, (record.durationMillis / 1000).toInt())
         viewModelScope.launch {
@@ -407,7 +410,7 @@ class CloudRecordViewModel : ViewModel() {
         userSeeking = false
         userSeekUntil = System.currentTimeMillis() + SEEK_SETTLE_MS
 
-        val records = _state.value.records
+        val records = _state.value.visibleRecords
         if (records.isEmpty()) {
             userSeekUntil = 0L
             return
@@ -450,7 +453,7 @@ class CloudRecordViewModel : ViewModel() {
      */
     fun onRecordCompleted() {
         val next = _state.value.playingIndex + 1
-        if (next < _state.value.records.size) {
+        if (next < _state.value.visibleRecords.size) {
             playIndex(next)
         }
     }
@@ -486,8 +489,62 @@ class CloudRecordViewModel : ViewModel() {
     }
 
     // ---------------------------------------------------------------------
-    // 收藏
+    // 收藏 / 筛选 / 批量删除
     // ---------------------------------------------------------------------
+
+    /** 切换「只看收藏」筛选 */
+    fun toggleOnlyCollected() {
+        _state.update { current ->
+            val next = !current.onlyCollected
+            // 筛选切换后可见列表变化，正在播放的下标需要按新列表重新对齐
+            val playingId = current.currentRecord?.id
+            val visible = if (next) current.records.filter { it.collect } else current.records
+            current.copy(
+                onlyCollected = next,
+                playingIndex = playingId?.let { id ->
+                    visible.indexOfFirst { it.id == id }.coerceAtLeast(-1)
+                } ?: -1
+            )
+        }
+    }
+
+    /** 进入批量选中模式，并选中长按的那一项 */
+    fun enterSelectionMode(record: CloudRecordDto) {
+        _state.update {
+            it.copy(selectionMode = true, selectedIds = setOf(record.id))
+        }
+    }
+
+    /** 退出批量选中模式，清空选中项 */
+    fun exitSelectionMode() {
+        _state.update { it.copy(selectionMode = false, selectedIds = emptySet()) }
+    }
+
+    /** 切换单项选中状态 */
+    fun toggleSelected(record: CloudRecordDto) {
+        _state.update { current ->
+            val next = if (record.id in current.selectedIds) {
+                current.selectedIds - record.id
+            } else {
+                current.selectedIds + record.id
+            }
+            // 全部取消选中时仍停留在选中模式，由用户手动退出
+            current.copy(selectedIds = next)
+        }
+    }
+
+    /** 全选 / 取消全选当前可见项 */
+    fun toggleSelectAll() {
+        _state.update { current ->
+            val visibleIds = current.visibleRecords.map { it.id }.toSet()
+            val next = if (visibleIds.isNotEmpty() && visibleIds.all { it in current.selectedIds }) {
+                current.selectedIds - visibleIds
+            } else {
+                current.selectedIds + visibleIds
+            }
+            current.copy(selectedIds = next)
+        }
+    }
 
     fun toggleCollect(record: CloudRecordDto) {
         viewModelScope.launch {
@@ -500,7 +557,15 @@ class CloudRecordViewModel : ViewModel() {
                     val updated = current.records.map {
                         if (it.id == record.id) it.copy(collect = target) else it
                     }
-                    current.copy(records = updated)
+                    val playingId = current.currentRecord?.id
+                    val visible = if (current.onlyCollected) updated.filter { it.collect } else updated
+                    current.copy(
+                        records = updated,
+                        // 在「只看收藏」下取消收藏后该项会从列表消失，播放下标需重新对齐
+                        playingIndex = playingId?.let { id ->
+                            visible.indexOfFirst { it.id == id }.coerceAtLeast(-1)
+                        } ?: -1
+                    )
                 }
             }.onFailure { e ->
                 _state.update { it.copy(error = resolveError(e)) }
@@ -508,8 +573,81 @@ class CloudRecordViewModel : ViewModel() {
         }
     }
 
+    /**
+     * 批量删除选中的录像文件。
+     *
+     * 删除成功后重新拉取当天数据，保证日历打点、时间轴与列表一致。
+     */
+    fun deleteSelectedRecords() {
+        val ids = _state.value.selectedIds.toList()
+        if (ids.isEmpty() || _state.value.deleting) return
+
+        viewModelScope.launch {
+            val playingId = _state.value.currentRecord?.id
+            _state.update { it.copy(deleting = true, error = null) }
+
+            val result = withContext(Dispatchers.IO) {
+                runCatching { ApiProvider.api().deleteRecords(ids) }
+            }
+
+            result.onSuccess {
+                val playingDeleted = playingId != null && playingId in ids
+
+                _state.update { current ->
+                    val updatedRecords = current.records.filter { it.id !in ids.toSet() }
+                    val visible = if (current.onlyCollected) {
+                        updatedRecords.filter { it.collect }
+                    } else {
+                        updatedRecords
+                    }
+                    val newPlayingIndex = when {
+                        playingDeleted -> -1
+                        playingId == null -> -1
+                        else -> visible.indexOfFirst { it.id == playingId }.coerceAtLeast(-1)
+                    }
+                    val dates = if (updatedRecords.isEmpty() && current.selectedDayStart > 0) {
+                        val currentDayKey = FormatUtil.formatDate(
+                            yearOf(current.selectedDayStart),
+                            monthOf(current.selectedDayStart),
+                            dayOf(current.selectedDayStart)
+                        )
+                        current.recordDates - currentDayKey
+                    } else {
+                        current.recordDates
+                    }
+                    current.copy(
+                        records = updatedRecords,
+                        playingIndex = newPlayingIndex,
+                        recordDates = dates,
+                        totalCount = updatedRecords.size,
+                        totalSize = updatedRecords.sumOf { it.fileSize },
+                        deleting = false,
+                        selectionMode = false,
+                        selectedIds = emptySet(),
+                        message = "已删除 ${ids.size} 个录像文件"
+                    )
+                }
+
+                // 正在播放的录像被删除，立即停止并释放播放器
+                if (playingDeleted) {
+                    currentStream = null
+                    currentPlayUrl = null
+                    _playCommand.tryEmit(
+                        PlayCommand(url = "", index = -1, durationMs = 0L, startOffsetSec = 0)
+                    )
+                }
+            }.onFailure { e ->
+                _state.update { it.copy(deleting = false, error = resolveError(e)) }
+            }
+        }
+    }
+
     fun consumeError() {
         _state.update { it.copy(error = null) }
+    }
+
+    fun consumeMessage() {
+        _state.update { it.copy(message = null) }
     }
 
     // ---------------------------------------------------------------------

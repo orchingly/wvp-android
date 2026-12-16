@@ -105,6 +105,15 @@
     <string name="record_meta" tools:ignore="MissingTranslation">%1$s · %2$s</string>
     <string name="record_date_format" tools:ignore="MissingTranslation">%1$d-%2$02d-%3$02d</string>
     <string name="record_no_video_here" tools:ignore="MissingTranslation">No recording at this time</string>
+    <string name="record_delete" tools:ignore="MissingTranslation">Delete</string>
+    <string name="record_delete_confirm_title" tools:ignore="MissingTranslation">Delete Recording</string>
+    <string name="record_delete_confirm_msg" tools:ignore="MissingTranslation">Delete the %1$d selected recording files? This action cannot be undone.</string>
+    <string name="record_only_collected" tools:ignore="MissingTranslation">Collected only</string>
+    <string name="record_select_all" tools:ignore="MissingTranslation">Select all</string>
+    <string name="record_selected_count" tools:ignore="MissingTranslation">%1$d selected</string>
+    <string name="record_cancel_selection" tools:ignore="MissingTranslation">Deselect all</string>
+    <string name="record_exit_selection" tools:ignore="MissingTranslation">Done</string>
+    <string name="record_empty_collected" tools:ignore="MissingTranslation">No collected recordings on this day</string>
 
     <!-- ==================== 设置 ==================== -->
     <string name="settings_title" tools:ignore="MissingTranslation">Settings</string>

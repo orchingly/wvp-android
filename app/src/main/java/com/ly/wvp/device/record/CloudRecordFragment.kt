@@ -101,6 +101,7 @@ class CloudRecordFragment : Fragment() {
         setupDateBar()
         setupCalendar()
         setupList()
+        setupBackHandler()
         observeState()
         observePlayCommand()
         observeSeekCommand()
@@ -169,6 +170,7 @@ class CloudRecordFragment : Fragment() {
     private fun renderTimeline(state: CloudRecordPlayState) {
         val dayStart = state.selectedDayStart
 
+        // 时间轴展示全天的录像分布，「只看收藏」筛选只作用于下方列表
         val segments = state.records.mapNotNull { record ->
             val start = ((record.startTime - dayStart) / 1000).toInt()
                 .coerceIn(0, CloudRecordPlayState.SECONDS_PER_DAY)
@@ -205,8 +207,31 @@ class CloudRecordFragment : Fragment() {
     // 日期栏与日历
     // ---------------------------------------------------------------------
 
+    /** 批量选中模式下按返回键先退出选中模式，而不是直接离开页面 */
+    private fun setupBackHandler() {
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : androidx.activity.OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (viewModel.state.value.selectionMode) {
+                        viewModel.exitSelectionMode()
+                    } else {
+                        isEnabled = false
+                        requireActivity().onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+            }
+        )
+    }
+
     private fun setupDateBar() {
         binding.barDate.setOnClickListener { toggleCalendar() }
+        // 复选框处手动消费点击，避免冒泡到日期栏触发日历展开
+        binding.cbOnlyCollected.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked != viewModel.state.value.onlyCollected) {
+                viewModel.toggleOnlyCollected()
+            }
+        }
     }
 
     private fun setupCalendar() {
@@ -312,10 +337,32 @@ class CloudRecordFragment : Fragment() {
     private fun setupList() {
         adapter = RecordSegmentAdapter(
             onPlay = { index, _ -> viewModel.playIndex(index) },
-            onToggleCollect = { record -> viewModel.toggleCollect(record) }
+            onToggleCollect = { record -> viewModel.toggleCollect(record) },
+            onLongPress = { record -> viewModel.enterSelectionMode(record) },
+            onToggleSelect = { record -> viewModel.toggleSelected(record) }
         )
         binding.recyclerSegments.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerSegments.adapter = adapter
+
+        // 批量选中操作栏
+        binding.btnSelectAll.setOnClickListener { viewModel.toggleSelectAll() }
+        binding.btnDeleteSelected.setOnClickListener { showBatchDeleteConfirmDialog() }
+        binding.btnCancelSelection.setOnClickListener { viewModel.exitSelectionMode() }
+    }
+
+    /** 批量删除前二次确认 */
+    private fun showBatchDeleteConfirmDialog() {
+        val count = viewModel.state.value.selectedIds.size
+        if (count <= 0) return
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.record_delete_confirm_title)
+            .setMessage(getString(R.string.record_delete_confirm_msg, count))
+            .setPositiveButton(R.string.record_delete) { dialog, _ ->
+                viewModel.deleteSelectedRecords()
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     // ---------------------------------------------------------------------
@@ -329,12 +376,21 @@ class CloudRecordFragment : Fragment() {
                     renderDateBar(state)
                     renderTimeline(state)
                     renderList(state)
+                    renderSelectionBar(state)
                     renderPlayerOverlay(state)
                     renderCalendarSchemes(state.recordDates)
+
+                    if (binding.cbOnlyCollected.isChecked != state.onlyCollected) {
+                        binding.cbOnlyCollected.isChecked = state.onlyCollected
+                    }
 
                     state.error?.let {
                         Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
                         viewModel.consumeError()
+                    }
+                    state.message?.let {
+                        Snackbar.make(binding.root, it, Snackbar.LENGTH_SHORT).show()
+                        viewModel.consumeMessage()
                     }
                 }
             }
@@ -386,10 +442,14 @@ class CloudRecordFragment : Fragment() {
     }
 
     private fun renderList(state: CloudRecordPlayState) {
+        val visible = state.visibleRecords
         when {
             state.loading -> binding.stateLayout.showLoading()
-            state.records.isEmpty() -> binding.stateLayout.showEmpty(
-                getString(R.string.record_empty_day)
+            visible.isEmpty() -> binding.stateLayout.showEmpty(
+                getString(
+                    if (state.onlyCollected) R.string.record_empty_collected
+                    else R.string.record_empty_day
+                )
             )
             else -> binding.stateLayout.showContent()
         }
@@ -398,8 +458,13 @@ class CloudRecordFragment : Fragment() {
         //
         // state 每 200ms 因播放进度而更新一次，若每次都无条件 submitList，
         // DiffUtil 会反复跑全量比对，造成掉帧与布局重算。
-        val items = state.records.mapIndexed { index, record ->
-            RecordSegmentAdapter.SegmentItem(record, index == state.playingIndex)
+        val items = visible.mapIndexed { index, record ->
+            RecordSegmentAdapter.SegmentItem(
+                record = record,
+                playing = index == state.playingIndex,
+                selectionMode = state.selectionMode,
+                selected = record.id in state.selectedIds
+            )
         }
         if (items != lastListItems) {
             lastListItems = items
@@ -407,10 +472,24 @@ class CloudRecordFragment : Fragment() {
         }
     }
 
+    /** 批量选中操作栏的显隐与文案 */
+    private fun renderSelectionBar(state: CloudRecordPlayState) {
+        val show = state.selectionMode && state.visibleRecords.isNotEmpty()
+        binding.barSelection.isVisible = show
+        binding.dividerSelection.isVisible = show
+        if (!show) return
+
+        binding.tvSelectedCount.text = getString(R.string.record_selected_count, state.selectedIds.size)
+        binding.btnSelectAll.text = getString(
+            if (state.allSelected) R.string.record_cancel_selection else R.string.record_select_all
+        )
+        binding.btnDeleteSelected.isEnabled = state.canDeleteSelected
+    }
+
     private fun renderPlayerOverlay(state: CloudRecordPlayState) {
         binding.overlayLoading.isVisible = state.loadingRecord
         binding.tvPlayerEmpty.isVisible =
-            !state.loading && !state.loadingRecord && state.records.isEmpty()
+            !state.loading && !state.loadingRecord && state.visibleRecords.isEmpty()
     }
 
     // ---------------------------------------------------------------------
@@ -452,6 +531,10 @@ class CloudRecordFragment : Fragment() {
     }
 
     private fun startPlayback(url: String, durationMs: Long, startOffsetSec: Int = 0) {
+        if (url.isBlank()) {
+            releasePlayer()
+            return
+        }
         android.util.Log.d(
             "CloudRecord",
             "startPlayback url=$url duration=$durationMs startOffset=$startOffsetSec"

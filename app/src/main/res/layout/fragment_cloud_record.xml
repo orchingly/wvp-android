@@ -105,9 +105,72 @@
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.Wvp.BodySmall"
             tools:text="18 段 · 2.3 GB" />
+
+        <!-- 只看收藏筛选（点击整栏进入日历；此勾选框自行消费点击） -->
+        <CheckBox
+            android:id="@+id/cb_only_collected"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_m"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/record_only_collected"
+            android:textAppearance="@style/TextAppearance.Wvp.BodySmall" />
     </LinearLayout>
 
     <View style="@style/Widget.Wvp.Divider" />
+
+    <!-- ==================== 批量选中操作栏（选中模式下显示） ==================== -->
+    <LinearLayout
+        android:id="@+id/bar_selection"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/touch_target_min"
+        android:background="@color/colorSurface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_l"
+        android:paddingEnd="@dimen/space_s"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tv_selected_count"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textAppearance="@style/TextAppearance.Wvp.TitleSmall"
+            tools:text="已选 2 项" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_select_all"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:text="@string/record_select_all" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_delete_selected"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:text="@string/record_delete"
+            android:textColor="@color/colorError" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_cancel_selection"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:text="@string/record_exit_selection" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/divider_selection"
+        style="@style/Widget.Wvp.Divider"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
     <!-- ==================== 片段列表容器（含悬浮日历） ==================== -->
     <FrameLayout
