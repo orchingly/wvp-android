@@ -1,12 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  launcher 图标背景：与登录页品牌标识（bg_brand_mark）保持一致，使用主题主色。
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-  <path
-      android:strokeWidth="1"
-      android:pathData="M-0.5,-0.5h108v108h-108z"
-
-      android:fillColor="#ffffff"
-      android:strokeColor="#ffffff"/>
+    <path
+        android:fillColor="@color/colorPrimary"
+        android:pathData="M-0.5,-0.5h108v108h-108z" />
 </vector>
