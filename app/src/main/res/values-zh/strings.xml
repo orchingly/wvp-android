@@ -1,4 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">云监控</string>
     <string name="cv_app_name">CalendarView</string>
     <string-array name="lunar_first_of_month">
         <item>春节</item>
