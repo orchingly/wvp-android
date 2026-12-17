@@ -196,7 +196,7 @@ class CloudRecordViewModel : ViewModel() {
             }
 
             val begin = FormatUtil.formatServerTime(dayStart)
-            val end = FormatUtil.formatServerTime(dayStart + 24 * 3600 * 1000L - 1000L)
+            val end = FormatUtil.formatServerTime(FormatUtil.endOfDayMillis(dayStart))
 
             val result = withContext(Dispatchers.IO) {
                 runCatching {
@@ -671,15 +671,7 @@ class CloudRecordViewModel : ViewModel() {
         return ((record.endTime - dayStart) / 1000).toInt().coerceIn(0, CloudRecordPlayState.SECONDS_PER_DAY)
     }
 
-    private fun todayStart(): Long {
-        val cal = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        return cal.timeInMillis
-    }
+    private fun todayStart(): Long = FormatUtil.startOfDayMillis(System.currentTimeMillis())
 
     private fun yearOf(ms: Long): Int = Calendar.getInstance().apply { timeInMillis = ms }.get(Calendar.YEAR)
     private fun monthOf(ms: Long): Int =
@@ -693,15 +685,7 @@ class CloudRecordViewModel : ViewModel() {
         fmt.parse(date)?.time
     }.getOrNull()
 
-    private fun resolveError(throwable: Throwable): String = when (throwable) {
-        is WvpException -> when (throwable.kind) {
-            WvpException.KIND_NO_NETWORK -> "无法连接服务器，请检查网络"
-            WvpException.KIND_TIMEOUT -> "请求超时，请稍后重试"
-            WvpException.KIND_UNAUTHORIZED -> "登录已失效，请重新登录"
-            else -> throwable.message
-        }
-        else -> throwable.message ?: "加载失败"
-    }
+    private fun resolveError(throwable: Throwable): String = WvpException.userMessage(throwable)
 
     /** 播放器指令：加载新地址（仅切换片段时使用） */
     data class PlayCommand(

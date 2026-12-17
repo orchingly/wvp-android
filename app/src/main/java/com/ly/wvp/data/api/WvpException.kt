@@ -20,6 +20,26 @@ class WvpException(
     val isAuthError: Boolean get() = kind == KIND_UNAUTHORIZED
 
     companion object {
+        /**
+         * 把异常翻译为可直接展示给用户的提示文案。
+         *
+         * 各 ViewModel 原本各自重复写一遍相同的 when 分支，统一收到这里。
+         *
+         * @param timeoutMsg 超时时的文案，各业务不同（如“点播超时”），默认“请求超时，请稍后重试”
+         */
+        fun userMessage(
+            throwable: Throwable?,
+            timeoutMsg: String = "请求超时，请稍后重试"
+        ): String = when (throwable) {
+            is WvpException -> when (throwable.kind) {
+                KIND_NO_NETWORK -> "无法连接服务器，请检查网络"
+                KIND_TIMEOUT -> timeoutMsg
+                KIND_UNAUTHORIZED -> "登录已失效，请重新登录"
+                else -> throwable.message
+            }
+            else -> throwable?.message ?: "加载失败"
+        }
+
         const val KIND_NO_NETWORK = 1
         const val KIND_TIMEOUT = 2
         const val KIND_UNAUTHORIZED = 3

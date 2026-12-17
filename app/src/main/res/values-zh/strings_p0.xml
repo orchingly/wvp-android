@@ -75,12 +75,13 @@
     <string name="play_action_record">云端录像</string>
     <string name="play_action_fullscreen">全屏</string>
     <string name="play_exit_fullscreen">退出全屏</string>
-    <string name="play_ptz_unsupported">该通道不支持云台控制</string>
     <string name="play_ptz_speed">速度</string>
     <string name="play_ptz_speed_slow">慢</string>
     <string name="play_ptz_speed_normal">中</string>
     <string name="play_ptz_speed_fast">快</string>
     <string name="play_ptz_center">停止</string>
+    <string name="play_ptz_zoom_in">变倍+</string>
+    <string name="play_ptz_zoom_out">变倍-</string>
     <string name="play_snapshot_saved">截图已保存</string>
     <string name="play_snapshot_failed">截图失败</string>
 

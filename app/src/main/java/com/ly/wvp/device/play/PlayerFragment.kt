@@ -23,6 +23,7 @@ import com.ly.wvp.device.channel.ChannelListFragment
 import com.ly.wvp.device.record.CloudRecordFragment
 import com.ly.wvp.util.applyNavigationBarPadding
 import com.ly.wvp.util.applyStatusBarPadding
+import com.ly.wvp.util.setOnHoldTouchListener
 import com.shuyu.gsyvideoplayer.GSYVideoManager
 import com.shuyu.gsyvideoplayer.builder.GSYVideoOptionBuilder
 import com.shuyu.gsyvideoplayer.listener.GSYSampleCallBack
@@ -58,7 +59,6 @@ class PlayerFragment : Fragment() {
     private var deviceId: String = ""
     private var channelId: String = ""
     private var channelName: String = ""
-    private var supportsPtz: Boolean = false
 
     private var isFullscreen = false
 
@@ -86,12 +86,12 @@ class PlayerFragment : Fragment() {
         deviceId = args.getString(ChannelListFragment.ARG_PLAY_DEVICE_ID).orEmpty()
         channelId = args.getString(ChannelListFragment.ARG_PLAY_CHANNEL_ID).orEmpty()
         channelName = args.getString(ChannelListFragment.ARG_PLAY_CHANNEL_NAME).orEmpty()
-        supportsPtz = args.getBoolean(ChannelListFragment.ARG_PLAY_SUPPORTS_PTZ, false)
+        val channelKey = args.getInt(ChannelListFragment.ARG_PLAY_CHANNEL_KEY, 0)
 
         binding.toolbar.applyStatusBarPadding()
         binding.actionBar.applyNavigationBarPadding()
 
-        viewModel.bind(deviceId, channelId)
+        viewModel.bind(deviceId, channelId, channelKey)
 
         setupToolbar()
         setupPlayer()
@@ -206,16 +206,19 @@ class PlayerFragment : Fragment() {
             viewModel.ptz(command, PTZ_SPEED)
         }
 
-        if (!supportsPtz) {
-            binding.actionPtz.alpha = 0.4f
-        }
+        // 变倍：按下发 zoomin/zoomout，抬起/取消发 stop（与方向盘一致）
+        setupPtzZoomButton(binding.btnZoomIn, "zoomin")
+        setupPtzZoomButton(binding.btnZoomOut, "zoomout")
+    }
+
+    private fun setupPtzZoomButton(view: View, command: String) {
+        view.setOnHoldTouchListener(
+            onStart = { viewModel.ptz(command, PTZ_SPEED) },
+            onStop = { viewModel.ptz("stop", PTZ_SPEED) }
+        )
     }
 
     private fun togglePtzPanel() {
-        if (!supportsPtz) {
-            Toast.makeText(requireContext(), R.string.play_ptz_unsupported, Toast.LENGTH_SHORT).show()
-            return
-        }
         binding.ptzPanel.isVisible = !binding.ptzPanel.isVisible
     }
 

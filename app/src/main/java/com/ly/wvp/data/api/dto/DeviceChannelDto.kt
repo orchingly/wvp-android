@@ -48,8 +48,14 @@ data class DeviceChannelDto(
 ) {
     val isOnline: Boolean get() = status.equals("ON", ignoreCase = true)
 
-    /** 是否支持云台：ptzType 为 null 或 0 视为不支持 */
-    val supportsPtz: Boolean get() = (ptzType ?: 0) > 0
+    /**
+     * 是否支持云台控制。
+     *
+     * 页面侧不再做客户端能力拦截：GB28181 设备的 ptzType（目录上报的结构类型）
+     * 常常缺失或不准确，拦截反而会误伤可用通道；是否响应云台由设备与服务端决定。
+     * 因此这里恒为 true。
+     */
+    val supportsPtz: Boolean get() = true
 
     val isSubDirectory: Boolean get() = subCount > 0
 

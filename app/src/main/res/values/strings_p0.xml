@@ -75,12 +75,13 @@
     <string name="play_action_record" tools:ignore="MissingTranslation">Cloud records</string>
     <string name="play_action_fullscreen" tools:ignore="MissingTranslation">Fullscreen</string>
     <string name="play_exit_fullscreen" tools:ignore="MissingTranslation">Exit fullscreen</string>
-    <string name="play_ptz_unsupported" tools:ignore="MissingTranslation">This channel does not support PTZ</string>
     <string name="play_ptz_speed" tools:ignore="MissingTranslation">Speed</string>
     <string name="play_ptz_speed_slow" tools:ignore="MissingTranslation">Slow</string>
     <string name="play_ptz_speed_normal" tools:ignore="MissingTranslation">Normal</string>
     <string name="play_ptz_speed_fast" tools:ignore="MissingTranslation">Fast</string>
     <string name="play_ptz_center" tools:ignore="MissingTranslation">Stop</string>
+    <string name="play_ptz_zoom_in" tools:ignore="MissingTranslation">Zoom+</string>
+    <string name="play_ptz_zoom_out" tools:ignore="MissingTranslation">Zoom-</string>
     <string name="play_snapshot_saved" tools:ignore="MissingTranslation">Snapshot saved</string>
     <string name="play_snapshot_failed" tools:ignore="MissingTranslation">Snapshot failed</string>
 

@@ -3,11 +3,11 @@ package com.ly.wvp.widget
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.ly.wvp.R
+import com.ly.wvp.util.setOnHoldTouchListener
 
 /**
  * 环形云台方向盘。
@@ -27,14 +27,10 @@ class PtzPad @JvmOverloads constructor(
     var onDirection: ((command: String, pressed: Boolean) -> Unit)? = null
 
     private val directions = listOf(
-        DirectionKey("upleft", -135.0),
         DirectionKey("up", -90.0),
-        DirectionKey("upright", -45.0),
         DirectionKey("left", 180.0),
         DirectionKey("right", 0.0),
-        DirectionKey("downleft", 135.0),
-        DirectionKey("down", 90.0),
-        DirectionKey("downright", 45.0)
+        DirectionKey("down", 90.0)
     )
 
     private val buttons = ArrayList<Pair<DirectionKey, View>>()
@@ -50,21 +46,10 @@ class PtzPad @JvmOverloads constructor(
                 .inflate(R.layout.view_ptz_key, this, false)
             view.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
             view.findViewById<ImageView>(R.id.iv_arrow).rotation = dir.angle.toFloat() + 90f
-            view.setOnTouchListener { v, event ->
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        v.isPressed = true
-                        onDirection?.invoke(dir.command, true)
-                        true
-                    }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                        v.isPressed = false
-                        onDirection?.invoke(STOP, false)
-                        true
-                    }
-                    else -> false
-                }
-            }
+            view.setOnHoldTouchListener(
+                onStart = { onDirection?.invoke(dir.command, true) },
+                onStop = { onDirection?.invoke(STOP, false) }
+            )
             addView(view)
             buttons.add(dir to view)
         }

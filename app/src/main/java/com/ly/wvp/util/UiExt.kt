@@ -173,3 +173,31 @@ fun Throwable.userMessage(context: Context): String = when (this) {
 
 /** Fragment 内便捷取出根 View 用于 Snackbar */
 val Fragment.rootView: View? get() = view?.rootView
+
+/**
+ * 绑定「按住执行、松开停止」的触摸行为。
+ *
+ * 云台方向盘与变倍按钮都是这个交互：按下发移动指令，抬起/取消发停止指令。
+ * 统一到这里，避免两处重复写 actionMasked 判断。
+ *
+ * @param onStart 按下时执行（发移动指令）
+ * @param onStop 抬起/取消时执行（发停止指令）
+ */
+fun View.setOnHoldTouchListener(onStart: () -> Unit, onStop: () -> Unit) {
+    setOnTouchListener { v, event ->
+        when (event.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                v.isPressed = true
+                onStart()
+                true
+            }
+            android.view.MotionEvent.ACTION_UP,
+            android.view.MotionEvent.ACTION_CANCEL -> {
+                v.isPressed = false
+                onStop()
+                true
+            }
+            else -> false
+        }
+    }
+}

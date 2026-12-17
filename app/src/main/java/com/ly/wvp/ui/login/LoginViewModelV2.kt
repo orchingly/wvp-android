@@ -112,16 +112,8 @@ class LoginViewModelV2 : ViewModel() {
         _uiState.update { it.copy(error = null) }
     }
 
-    private fun resolveError(throwable: Throwable): String {
-        return when (throwable) {
-            is WvpException -> when (throwable.kind) {
-                WvpException.KIND_NO_NETWORK -> "无法连接服务器，请检查地址和端口"
-                WvpException.KIND_TIMEOUT -> "连接超时，请检查网络"
-                else -> throwable.message
-            }
-            else -> throwable.message ?: "登录失败"
-        }
-    }
+    private fun resolveError(throwable: Throwable): String =
+        WvpException.userMessage(throwable, timeoutMsg = "连接超时，请检查网络")
 
     companion object {
         const val MIN_PASSWORD_LENGTH = 5

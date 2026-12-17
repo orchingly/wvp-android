@@ -141,9 +141,9 @@
             app:argType="string"
             android:defaultValue="" />
         <argument
-            android:name="play_supports_ptz"
-            app:argType="boolean"
-            android:defaultValue="false" />
+            android:name="play_channel_key"
+            app:argType="integer"
+            android:defaultValue="0" />
         <action
             android:id="@+id/action_player_to_cloud_record"
             app:destination="@id/cloudRecordFragment"

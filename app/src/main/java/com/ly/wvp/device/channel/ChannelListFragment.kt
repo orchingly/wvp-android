@@ -209,7 +209,7 @@ class ChannelListFragment : Fragment() {
                 ARG_PLAY_DEVICE_ID to parentDevice,
                 ARG_PLAY_CHANNEL_ID to channel.deviceId,
                 ARG_PLAY_CHANNEL_NAME to channel.displayName,
-                ARG_PLAY_SUPPORTS_PTZ to channel.supportsPtz
+                ARG_PLAY_CHANNEL_KEY to channel.id
             )
         )
     }
@@ -239,6 +239,8 @@ class ChannelListFragment : Fragment() {
         const val ARG_PLAY_DEVICE_ID = "play_device_id"
         const val ARG_PLAY_CHANNEL_ID = "play_channel_id"
         const val ARG_PLAY_CHANNEL_NAME = "play_channel_name"
-        const val ARG_PLAY_SUPPORTS_PTZ = "play_supports_ptz"
+
+        /** 通道主键（CommonGBChannel.id），云台控制接口需要 */
+        const val ARG_PLAY_CHANNEL_KEY = "play_channel_key"
     }
 }

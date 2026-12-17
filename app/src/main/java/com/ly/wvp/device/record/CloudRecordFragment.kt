@@ -290,7 +290,7 @@ class CloudRecordFragment : Fragment() {
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
             )
         }
-        val targetHeight = if (calendarView.measuredHeight > 0) calendarView.measuredHeight else dpToPx(300f).toInt()
+        val targetHeight = if (calendarView.measuredHeight > 0) calendarView.measuredHeight else dpToPx(CALENDAR_FALLBACK_HEIGHT_DP).toInt()
         calendarView.translationY = -targetHeight.toFloat()
         calendarView.animate()
             .translationY(0f)
@@ -316,7 +316,7 @@ class CloudRecordFragment : Fragment() {
         binding.ivArrow.animate().rotation(0f).setDuration(200).start()
 
         val calendarView = binding.calendar
-        val heightToHide = if (calendarView.height > 0) calendarView.height.toFloat() else dpToPx(300f)
+        val heightToHide = if (calendarView.height > 0) calendarView.height.toFloat() else dpToPx(CALENDAR_FALLBACK_HEIGHT_DP)
         calendarView.animate()
             .translationY(-heightToHide)
             .setDuration(200)
@@ -678,6 +678,9 @@ class CloudRecordFragment : Fragment() {
         const val ARG_DEVICE_ID = "record_device_id"
         const val ARG_CHANNEL_ID = "record_channel_id"
         const val ARG_CHANNEL_NAME = "record_channel_name"
+
+        /** 日历未完成测量时的回退高度（dp），用于展开/收起动画的位移量 */
+        private const val CALENDAR_FALLBACK_HEIGHT_DP = 300f
 
     }
 }

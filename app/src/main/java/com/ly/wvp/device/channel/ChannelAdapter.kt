@@ -51,10 +51,10 @@ class ChannelAdapter(
             )
             binding.dotOnline.background.mutate().setTint(dotColor)
 
-            // 云台能力
+            // 云台类型徽标：仅作信息展示，不限制云台功能（所有通道均可尝试云台控制）
             val ptzLabelRes = when (item.ptzType) {
                 1, 2, 5 -> R.string.channel_ptz_ball
-                3, 4 -> R.string.channel_ptz_fixed
+                3 -> R.string.channel_ptz_fixed
                 else -> 0
             }
             binding.tvBadgePtz.isVisible = ptzLabelRes != 0

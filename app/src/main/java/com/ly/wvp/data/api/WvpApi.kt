@@ -133,30 +133,33 @@ class WvpApi(private val configProvider: () -> SettingsConfig) {
     // ---------------------------------------------------------------------
 
     /**
-     * 云台控制。
+     * 云台控制（与网页端一致）。
      *
-     * 3.0 的接口为 GET /api/front-end/ptz/{deviceId}/{channelId}
-     * （2.0 的 POST /api/ptz/control 已删除）。
+     * 走通用通道前端控制接口 GET /api/common/channel/front-end/ptz，
+     * 与网页端 channelPtzPanel.vue 用的是同一条链路；
+     * 旧接口 /api/front-end/ptz/{deviceId}/{channelId} 在新版服务端已不可用。
      *
-     * @param command up/down/left/right/upleft/upright/downleft/downright/zoomIn/zoomOut/stop
+     * @param channelKey 通道主键（CommonGBChannel.id，即 DeviceChannelDto.id），
+     *                   **不是** 通道国标号
+     * @param command left/right/up/down/upleft/upright/downleft/downright/zoomin/zoomout/stop
+     * @param speed 速度 0-100（网页端默认 50），水平/垂直/变倍共用
      */
-    fun ptz(
-        deviceId: String,
-        channelId: String,
-        command: String,
-        horizonSpeed: Int = 100,
-        verticalSpeed: Int = 100,
-        zoomSpeed: Int = 100
-    ) {
+    fun ptz(channelKey: Int, command: String, speed: Int = PTZ_DEFAULT_SPEED) {
         WvpClient.get(
-            config, "/api/front-end/ptz/$deviceId/$channelId",
+            config, "/api/common/channel/front-end/ptz",
             mapOf(
+                "channelId" to channelKey.toString(),
                 "command" to command,
-                "horizonSpeed" to horizonSpeed.toString(),
-                "verticalSpeed" to verticalSpeed.toString(),
-                "zoomSpeed" to zoomSpeed.toString()
+                "panSpeed" to speed.toString(),
+                "tiltSpeed" to speed.toString(),
+                "zoomSpeed" to speed.toString()
             )
         )
+    }
+
+    companion object {
+        /** 云台控制默认速度，与网页端保持一致 */
+        const val PTZ_DEFAULT_SPEED = 50
     }
 
     // ---------------------------------------------------------------------

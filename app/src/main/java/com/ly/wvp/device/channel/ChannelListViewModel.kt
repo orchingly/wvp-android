@@ -141,15 +141,8 @@ class ChannelListViewModel : ViewModel() {
         }
     }
 
-    private fun resolveError(throwable: Throwable): String = when (throwable) {
-        is WvpException -> when (throwable.kind) {
-            WvpException.KIND_NO_NETWORK -> "无法连接服务器，请检查网络与服务器地址"
-            WvpException.KIND_TIMEOUT -> "连接超时，请稍后重试"
-            WvpException.KIND_UNAUTHORIZED -> "登录已失效，请重新登录"
-            else -> throwable.message
-        }
-        else -> throwable.message ?: "加载失败"
-    }
+    private fun resolveError(throwable: Throwable): String =
+        WvpException.userMessage(throwable, timeoutMsg = "连接超时，请稍后重试")
 
     companion object {
         private const val PAGE_SIZE = 20

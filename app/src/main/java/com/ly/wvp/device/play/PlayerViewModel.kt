@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -41,15 +43,25 @@ class PlayerViewModel : ViewModel() {
     private var deviceId: String = ""
     private var channelId: String = ""
 
+    /** 通道主键（CommonGBChannel.id），云台控制接口需要它而非国标号 */
+    private var channelKey: Int = 0
+
     /** 是否请求过流，用于判断 stop 是否必要 */
     private val started = AtomicBoolean(false)
 
     /** stop 是否已执行，保证幂等 */
     private val stopped = AtomicBoolean(false)
 
-    fun bind(deviceId: String, channelId: String) {
+    /** 云台指令串行化锁，保证 start 一定先于 stop 到达服务端 */
+    private val ptzMutex = Mutex()
+
+    /** 本次云台移动开始的时间戳，用于保证最短持续时长 */
+    private var ptzMoveStartAt: Long = 0L
+
+    fun bind(deviceId: String, channelId: String, channelKey: Int = 0) {
         this.deviceId = deviceId
         this.channelId = channelId
+        this.channelKey = channelKey
     }
 
     /**
@@ -139,19 +151,30 @@ class PlayerViewModel : ViewModel() {
         }
     }
 
-    /** 云台指令 */
+    /**
+     * 云台指令。
+     *
+     * 两个关键约束：
+     *  1. **串行**：用 [ptzMutex] 保证指令按调用顺序发送，「按下」一定先于「抬手 stop」
+     *     到达服务端；否则快速点击时两个并发请求可能乱序，stop 先到就把移动取消了。
+     *  2. **最短持续时长**：轻点一下若 start/stop 间隔太短，摄像头来不及动，
+     *     视觉上就是「没反应」。因此 start 后至少保持 [PTZ_MIN_MOVE_MS] 再发 stop。
+     */
     fun ptz(command: String, speed: Int) {
-        if (deviceId.isBlank() || channelId.isBlank()) return
+        if (channelKey <= 0) return
         viewModelScope.launch(Dispatchers.IO) {
-            runCatching {
-                ApiProvider.api().ptz(
-                    deviceId = deviceId,
-                    channelId = channelId,
-                    command = command,
-                    horizonSpeed = speed,
-                    verticalSpeed = speed,
-                    zoomSpeed = speed
-                )
+            ptzMutex.withLock {
+                if (command == "stop") {
+                    // 抬手：保证从本次移动开始至少经过 PTZ_MIN_MOVE_MS 再停止
+                    val elapsed = System.currentTimeMillis() - ptzMoveStartAt
+                    if (elapsed in 0 until PTZ_MIN_MOVE_MS) {
+                        delay(PTZ_MIN_MOVE_MS - elapsed)
+                    }
+                    runCatching { ApiProvider.api().ptz(channelKey, "stop", speed) }
+                } else {
+                    ptzMoveStartAt = System.currentTimeMillis()
+                    runCatching { ApiProvider.api().ptz(channelKey, command, speed) }
+                }
             }
         }
     }
@@ -160,15 +183,8 @@ class PlayerViewModel : ViewModel() {
         _uiState.update { it.copy(error = null) }
     }
 
-    private fun resolveError(throwable: Throwable?): String = when (throwable) {
-        is WvpException -> when (throwable.kind) {
-            WvpException.KIND_NO_NETWORK -> "无法连接服务器，请检查网络"
-            WvpException.KIND_TIMEOUT -> "点播超时，设备可能未响应"
-            WvpException.KIND_UNAUTHORIZED -> "登录已失效，请重新登录"
-            else -> throwable.message
-        }
-        else -> throwable?.message ?: "播放失败"
-    }
+    private fun resolveError(throwable: Throwable?): String =
+        WvpException.userMessage(throwable, timeoutMsg = "点播超时，设备可能未响应")
 
     override fun onCleared() {
         // 兜底：即使页面未显式调用 stop，ViewModel 销毁时也释放服务端资源
@@ -178,5 +194,14 @@ class PlayerViewModel : ViewModel() {
 
     companion object {
         private const val MAX_RETRY = 2
+
+        /**
+         * 云台单次移动的最短持续时长（毫秒）。
+         *
+         * 轻点方向键时 DOWN→UP 间隔可能只有十几毫秒，摄像头来不及动作，
+         * 看起来就像「点了没反应」。强制保持这段时间再发 stop，
+         * 让每次点击都能产生可见的位移。
+         */
+        private const val PTZ_MIN_MOVE_MS = 400L
     }
 }
