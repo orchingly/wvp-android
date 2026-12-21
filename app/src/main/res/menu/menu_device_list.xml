@@ -10,11 +10,4 @@
         app:iconTint="?attr/colorOnSurface"
         app:showAsAction="always" />
 
-    <item
-        android:id="@+id/action_settings"
-        android:icon="@drawable/ic_settings_gear"
-        android:title="@string/settings_title"
-        app:iconTint="?attr/colorOnSurface"
-        app:showAsAction="always" />
-
 </menu>

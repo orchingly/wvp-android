@@ -15,6 +15,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import com.ly.wvp.MainActivity
 import com.ly.wvp.R
 import com.ly.wvp.data.api.dto.DeviceDto
 import com.ly.wvp.databinding.FragmentDeviceListV2Binding
@@ -77,16 +78,16 @@ class DeviceListFragmentV2 : Fragment() {
     }
 
     private fun setupToolbar() {
+        binding.toolbar.setNavigationIcon(R.drawable.ic_menu)
+        binding.toolbar.setNavigationOnClickListener {
+            (requireActivity() as? MainActivity)?.openDrawer()
+        }
         binding.toolbar.inflateMenu(R.menu.menu_device_list)
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.action_refresh -> {
                     refreshingByButton = true
                     viewModel.refresh()
-                    true
-                }
-                R.id.action_settings -> {
-                    findNavController().navigate(R.id.action_devices_to_settings)
                     true
                 }
                 else -> false

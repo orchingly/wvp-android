@@ -134,4 +134,13 @@
     <string name="err_unauthorized" tools:ignore="MissingTranslation">Session expired, please sign in again</string>
     <string name="err_unknown" tools:ignore="MissingTranslation">Something went wrong</string>
 
+    <!-- ==================== 侧边栏 ==================== -->
+    <string name="drawer_header_title" tools:ignore="MissingTranslation">Cloud Video Surveillance</string>
+    <string name="drawer_header_subtitle" tools:ignore="MissingTranslation">GB28181 Video Management</string>
+    <string name="drawer_group_main" tools:ignore="MissingTranslation">Main Features</string>
+    <string name="drawer_group_system" tools:ignore="MissingTranslation">System</string>
+    <string name="drawer_item_multi_screen" tools:ignore="MissingTranslation">Multi-screen Preview (Coming Soon)</string>
+    <string name="drawer_item_system_info" tools:ignore="MissingTranslation">System Info (Coming Soon)</string>
+    <string name="drawer_item_record_config" tools:ignore="MissingTranslation">Record Config (Coming Soon)</string>
+
 </resources>

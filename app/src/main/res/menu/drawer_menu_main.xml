@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:showIn="navigation_view">
+
+    <group
+        android:id="@+id/group_main"
+        android:checkableBehavior="single">
+        <item
+            android:id="@+id/deviceListFragmentV2"
+            android:icon="@drawable/ic_devices"
+            android:title="@string/device_title" />
+    </group>
+
+    <item android:title="@string/drawer_group_system">
+        <menu>
+            <group
+                android:id="@+id/group_system"
+                android:checkableBehavior="single">
+                <item
+                    android:id="@+id/settingsFragment"
+                    android:icon="@drawable/ic_settings"
+                    android:title="@string/settings_title" />
+            </group>
+        </menu>
+    </item>
+
+    <item android:title="@string/drawer_group_main">
+        <menu>
+            <item
+                android:id="@+id/item_multi_screen"
+                android:enabled="false"
+                android:icon="@drawable/ic_grid"
+                android:title="@string/drawer_item_multi_screen" />
+            <item
+                android:id="@+id/item_system_info"
+                android:enabled="false"
+                android:icon="@drawable/ic_info"
+                android:title="@string/drawer_item_system_info" />
+        </menu>
+    </item>
+
+</menu>

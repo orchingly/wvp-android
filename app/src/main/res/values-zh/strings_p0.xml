@@ -133,4 +133,13 @@
     <string name="err_unauthorized">登录已失效，请重新登录</string>
     <string name="err_unknown">出现异常，请稍后重试</string>
 
+    <!-- ==================== 侧边栏 ==================== -->
+    <string name="drawer_header_title">云监控视频</string>
+    <string name="drawer_header_subtitle">GB28181 视频汇聚与管理</string>
+    <string name="drawer_group_main">核心功能</string>
+    <string name="drawer_group_system">系统管理</string>
+    <string name="drawer_item_multi_screen">多设备同屏预览 (敬请期待)</string>
+    <string name="drawer_item_system_info">系统信息 (敬请期待)</string>
+    <string name="drawer_item_record_config">录像配置 (敬请期待)</string>
+
 </resources>

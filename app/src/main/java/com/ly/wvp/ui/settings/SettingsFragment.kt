@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.ly.wvp.MainActivity
 import com.ly.wvp.R
 import com.ly.wvp.auth.TokenSession
 import com.ly.wvp.data.api.SessionEvents
@@ -51,7 +52,10 @@ class SettingsFragment : Fragment() {
         binding.toolbar.applyStatusBarPadding()
         binding.root.applyNavigationBarPadding()
 
-        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        binding.toolbar.setNavigationIcon(R.drawable.ic_menu)
+        binding.toolbar.setNavigationOnClickListener {
+            (requireActivity() as? MainActivity)?.openDrawer()
+        }
 
         binding.itemServerAddress.setOnClickListener {
             findNavController().navigate(R.id.action_settings_to_server_settings)
