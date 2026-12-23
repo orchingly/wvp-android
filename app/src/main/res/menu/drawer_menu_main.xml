@@ -7,6 +7,10 @@
         android:id="@+id/group_main"
         android:checkableBehavior="single">
         <item
+            android:id="@+id/allChannelListFragment"
+            android:icon="@drawable/ic_eye"
+            android:title="@string/channel_title" />
+        <item
             android:id="@+id/deviceListFragmentV2"
             android:icon="@drawable/ic_devices"
             android:title="@string/device_title" />

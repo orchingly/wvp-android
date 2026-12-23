@@ -98,13 +98,22 @@ class ChannelListViewModel : ViewModel() {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    ApiProvider.api().queryChannels(
-                        deviceId = deviceId,
-                        page = page,
-                        count = PAGE_SIZE,
-                        query = state.query.takeIf { it.isNotBlank() },
-                        onlineOnly = onlineOnly
-                    )
+                    if (deviceId.isNotBlank()) {
+                        ApiProvider.api().queryChannels(
+                            deviceId = deviceId,
+                            page = page,
+                            count = PAGE_SIZE,
+                            query = state.query.takeIf { it.isNotBlank() },
+                            onlineOnly = onlineOnly
+                        )
+                    } else {
+                        ApiProvider.api().queryAllChannels(
+                            page = page,
+                            count = PAGE_SIZE,
+                            query = state.query.takeIf { it.isNotBlank() },
+                            onlineOnly = onlineOnly
+                        )
+                    }
                 }
             }
 

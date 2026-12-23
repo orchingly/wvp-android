@@ -13,7 +13,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.NavigationUI
 import com.ly.wvp.auth.TokenSession
 import com.ly.wvp.data.api.SessionEvents
 import com.ly.wvp.data.storage.DataStorage
@@ -35,6 +34,7 @@ class MainActivity : AppCompatActivity() {
 
     private val topLevelDestinations = setOf(
         R.id.deviceListFragmentV2,
+        R.id.allChannelListFragment,
         R.id.settingsFragment
     )
 
@@ -56,8 +56,31 @@ class MainActivity : AppCompatActivity() {
             .findFragmentById(R.id.fragmentContainerView) as NavHostFragment
         navController = navHostFragment.navController
 
-        // 将侧边栏与 NavController 关联
-        NavigationUI.setupWithNavController(binding.navView, navController)
+        // 侧边栏菜单点击：按「顶层页面」语义导航
+        // 不能用 NavigationUI.setupWithNavController(navView, navController)，
+        // 它内部直接 navigate()，会把每次点击都压入返回栈，
+        // 导致反复切换后需要多次返回才能退出 App。
+        binding.navView.setNavigationItemSelectedListener { item ->
+            if (item.itemId !in topLevelDestinations) return@setNavigationItemSelectedListener false
+
+            if (navController.currentDestination?.id == item.itemId) {
+                // 已在目标页：只需收起抽屉，不重建 Fragment、不压栈
+                binding.drawerLayout.closeDrawers()
+                return@setNavigationItemSelectedListener true
+            }
+
+            // 顶层切换：清空返回栈，把当前顶层页替换为新页，
+            // 保证返回键在任何顶层页都只需按一次即可退出 App。
+            val options = NavOptions.Builder()
+                .setPopUpTo(navController.graph.id, true)
+                .setLaunchSingleTop(true)
+                .build()
+            runCatching {
+                navController.navigate(item.itemId, null, options)
+            }
+            binding.drawerLayout.closeDrawers()
+            true
+        }
 
         // 监听 Destination 切换，仅在顶层入口解锁 Drawer 手势
         navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -66,6 +89,23 @@ class MainActivity : AppCompatActivity() {
             } else {
                 binding.drawerLayout.closeDrawers()
                 binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
+            }
+            // 同步抽屉菜单的高亮选中项。
+            // 修复：程序化 navigate 不会自动更新 checkedItem，
+            // 导致冷启动恢复、登录后进入、弹栈返回等场景下高亮项与当前页不一致。
+            syncDrawerCheckedItem(destination.id)
+        }
+    }
+
+    /** 让抽屉菜单的选中项与当前顶层页面保持一致 */
+    private fun syncDrawerCheckedItem(destinationId: Int) {
+        val menu = binding.navView.menu
+        if (destinationId in topLevelDestinations) {
+            menu.findItem(destinationId)?.isChecked = true
+        } else {
+            // 子页面（下钻）：清除高亮，避免误导用户以为仍在某个顶层页
+            for (i in 0 until menu.size()) {
+                menu.getItem(i).isChecked = false
             }
         }
     }
@@ -89,11 +129,21 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     binding.drawerLayout.closeDrawer(GravityCompat.START)
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
-                    isEnabled = true
+                    return
                 }
+
+                // 顶层入口的返回键 = 退出 App（由系统处理）
+                // 只有处于子页面（通道列表下钻 / 播放 / 录像 / 服务器设置等）才走 NavController 返回。
+                val currentDest = navController.currentDestination?.id
+                val isTopLevel = currentDest != null && currentDest in topLevelDestinations
+                if (!isTopLevel) {
+                    navController.navigateUp()
+                    return
+                }
+
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+                isEnabled = true
             }
         })
     }

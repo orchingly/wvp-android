@@ -202,7 +202,8 @@ class ChannelListFragment : Fragment() {
             return
         }
 
-        val parentDevice = channel.parentDeviceId ?: deviceId
+        // 优先 parentDeviceId；若缺失则从 streamId 解析，避免点播串号
+        val parentDevice = channel.resolveParentDeviceId()
         findNavController().navigate(
             R.id.action_channels_to_player,
             bundleOf(

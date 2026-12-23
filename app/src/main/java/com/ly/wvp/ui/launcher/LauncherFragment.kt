@@ -61,7 +61,7 @@ class LauncherFragment : Fragment() {
                 SessionEvents.reset()
             }
 
-            val target = if (hasSession) R.id.deviceListFragmentV2 else R.id.loginFragmentV2
+            val target = if (hasSession) R.id.allChannelListFragment else R.id.loginFragmentV2
             findNavController().navigate(target, null, navOptionsSingleTop())
         }
     }

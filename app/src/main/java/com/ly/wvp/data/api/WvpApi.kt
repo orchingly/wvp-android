@@ -110,6 +110,26 @@ class WvpApi(private val configProvider: () -> SettingsConfig) {
             .unwrapType(object : TypeToken<PageInfoDto<DeviceChannelDto>>() {}.type) ?: PageInfoDto.empty()
     }
 
+    /**
+     * 分页查询所有通道（对应 Web 端全局通道列表 /api/common/channel/list）。
+     */
+    fun queryAllChannels(
+        page: Int,
+        count: Int,
+        query: String? = null,
+        onlineOnly: Boolean? = null
+    ): PageInfoDto<DeviceChannelDto> {
+        val params = mutableMapOf<String, String?>(
+            "page" to page.toString(),
+            "count" to count.toString()
+        )
+        if (!query.isNullOrBlank()) params["query"] = query
+        if (onlineOnly != null) params["online"] = onlineOnly.toString()
+
+        return WvpClient.get(config, "/api/common/channel/list", params)
+            .unwrapType(object : TypeToken<PageInfoDto<DeviceChannelDto>>() {}.type) ?: PageInfoDto.empty()
+    }
+
     // ---------------------------------------------------------------------
     // 播放
     // ---------------------------------------------------------------------

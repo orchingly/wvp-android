@@ -39,7 +39,7 @@
         tools:layout="@layout/fragment_login_v2">
         <action
             android:id="@+id/action_login_to_devices"
-            app:destination="@id/deviceListFragmentV2"
+            app:destination="@id/allChannelListFragment"
             app:popUpTo="@id/loginFragmentV2"
             app:popUpToInclusive="true"
             app:enterAnim="@anim/slide_in_right"
@@ -93,6 +93,21 @@
         <action
             android:id="@+id/action_devices_to_settings"
             app:destination="@id/settingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/no_anim"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <!-- 全局通道列表（一级入口，抽屉接入） -->
+    <fragment
+        android:id="@+id/allChannelListFragment"
+        android:name="com.ly.wvp.device.channel.AllChannelListFragment"
+        android:label="@string/channel_title"
+        tools:layout="@layout/fragment_channel_list">
+        <action
+            android:id="@+id/action_all_channels_to_player"
+            app:destination="@id/playerFragment"
             app:enterAnim="@anim/slide_in_right"
             app:exitAnim="@anim/no_anim"
             app:popEnterAnim="@anim/slide_in_left"
